@@ -3,8 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CF tracker</title>
-<meta name="robots" content="noindex">
+<title>CF Tracker: Codeforces progress, streaks and upsolve list</title>
+<meta name="description" content="Free Codeforces tracker. Enter any handle to see a daily heatmap, streak, rating graph, solved problems by rating, weakest tags and an upsolve list. Star problems and keep notes, saved in your browser.">
+<meta property="og:title" content="CF Tracker">
+<meta property="og:description" content="Codeforces heatmap, streak, rating graph, weak tags and upsolve list for any handle.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nisarg0510.github.io/cf-tracker/">
+<meta name="theme-color" content="#1d2021">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='8' width='4' height='7' rx='1' fill='%23fabd2f'/%3E%3Crect x='6' y='3' width='4' height='12' rx='1' fill='%2383a598'/%3E%3Crect x='11' y='6' width='4' height='9' rx='1' fill='%23fb4934'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -76,6 +82,7 @@ td.num{font-family:'JetBrains Mono',monospace;text-align:right;white-space:nowra
     <div id="more" class="msg" style="padding:10px"></div>
   </div>
 </main>
+<footer style="color:var(--mut);font-size:13px;text-align:center;margin-top:30px">Uses the public <a href="https://codeforces.com/apiHelp" target="_blank" style="color:var(--dim)">Codeforces API</a>. Your stars and notes stay in your browser. · <a href="https://github.com/nisarg0510/cf-tracker" target="_blank" style="color:var(--dim)">Source on GitHub</a></footer>
 </div>
 <div class="tip" id="tip"></div>
 <script>
