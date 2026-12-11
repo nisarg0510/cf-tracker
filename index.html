@@ -547,7 +547,9 @@ const liveTimer=setInterval(liveTick,30000);
 /* ---------- share card ---------- */
 async function drawCard(){
   const cv=$('card'),x=cv.getContext('2d'),W=1200,H=630,acc=D.info.rating?rankColor(D.info.rating):'#fabd2f';
-  try{await document.fonts.ready}catch{}
+  try{await Promise.race([document.fonts.ready,sleep(700)])}catch{}
+  if(!x.roundRect)x.roundRect=function(px,py,w,h){this.rect(px,py,w,h)};
+  try{
   x.fillStyle='#1d2021';x.fillRect(0,0,W,H);
   const gr=x.createRadialGradient(W,0,50,W,0,700);gr.addColorStop(0,acc+'33');gr.addColorStop(1,'#1d202100');x.fillStyle=gr;x.fillRect(0,0,W,H);
   x.fillStyle=acc;x.fillRect(0,0,W,8);
@@ -569,6 +571,7 @@ async function drawCard(){
   top.forEach(([g,t],i)=>{x.font='600 24px Inter,sans-serif';x.fillStyle='#ebdbb2';x.fillText(g,680,440+i*38);x.font='400 22px "JetBrains Mono",monospace';x.fillStyle='#a89984';x.textAlign='right';x.fillText(String(t.s),1140,440+i*38);x.textAlign='left'});
   x.font='400 20px Inter,sans-serif';x.fillStyle='#7c6f64';x.textAlign='right';x.fillText('nisarg0510.github.io/cf-tracker',1140,600);x.textAlign='left';
   $('dl').href=cv.toDataURL('image/png');$('dl').download=D.handle+'-cf-stats.png';
+  }catch(e){$('cpmsg').textContent='Could not draw the card: '+e.message}
 }
 const profileLink=()=>'https://nisarg0510.github.io/cf-tracker/?handle='+encodeURIComponent(D.handle);
 
