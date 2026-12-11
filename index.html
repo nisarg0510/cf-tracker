@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CF Tracker: Codeforces progress, streaks and upsolve list</title>
-<meta name="description" content="Free Codeforces tracker. Enter any handle to see a daily heatmap, streak, rating graph, solved problems by rating, weakest tags and an upsolve list. Star problems and keep notes, saved in your browser.">
+<title>CF Tracker: Codeforces progress, practice picks and upsolve list</title>
+<meta name="description" content="Free Codeforces tracker. Enter any handle for a daily heatmap, streak, rating graph, weakest tags, practice problem picks at the right difficulty, a daily goal, virtual contest finder, upcoming contests, contest breakdown and friend comparison.">
 <meta property="og:title" content="CF Tracker">
-<meta property="og:description" content="Codeforces heatmap, streak, rating graph, weak tags and upsolve list for any handle.">
+<meta property="og:description" content="Codeforces practice picks, daily goal, streak, weak tags, upsolve list, upcoming contests and friend comparison for any handle.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://nisarg0510.github.io/cf-tracker/">
 <meta name="theme-color" content="#1d2021">
@@ -17,20 +17,23 @@
 :root{--bg:#1d2021;--bg2:#282828;--bg3:#32302f;--line:#3c3836;--ink:#ebdbb2;--dim:#a89984;--mut:#7c6f64;
 --ac:#fabd2f;--grn:#b8bb26;--red:#fb4934;--aq:#8ec07c;--blu:#83a598;--org:#fe8019}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 a{color:var(--ink);text-decoration:none}a:hover{color:var(--ac)}
-.wrap{max-width:1180px;margin:auto;padding:24px max(4vw,14px) 60px}
-header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:22px}
+.wrap{max-width:1180px;margin:auto;padding:20px max(4vw,14px) 60px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
 h1{font:600 22px 'JetBrains Mono',monospace;margin:0}h1 span{color:var(--ac)}
 h2{font-size:15px;font-weight:600;margin:0 0 12px;color:var(--dim)}
-form{display:flex;gap:8px}
+form{display:flex;gap:8px;flex-wrap:wrap}
 input,select,button,textarea{font:inherit;font-size:15px;background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
 input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
 button{cursor:pointer;background:var(--bg3)}button.pri{background:var(--ac);color:#1d2021;border-color:var(--ac);font-weight:600}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:18px}
+nav a{padding:10px 14px;color:var(--dim);border-bottom:2px solid transparent;white-space:nowrap}nav a.on{color:var(--ac);border-color:var(--ac)}
 .card{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:16px}
 .stat{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
 .stat b{display:block;font:600 26px 'JetBrains Mono',monospace}.stat small{color:var(--dim)}
+.prog{height:6px;background:var(--bg3);border-radius:3px;margin-top:6px;overflow:hidden}.prog i{display:block;height:100%;background:var(--grn)}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 @media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
 .heat{overflow-x:auto}.heat svg{display:block}
@@ -40,116 +43,219 @@ button{cursor:pointer;background:var(--bg3)}button.pri{background:var(--ac);colo
 .tags{display:grid;grid-template-columns:minmax(0,1fr) 50px 60px;gap:4px 10px;font-size:13px;max-height:330px;overflow:auto}
 .tags .h{color:var(--mut);font-size:12px}.tags .r{text-align:right;font-family:'JetBrains Mono',monospace}
 .bad{color:var(--red)}.ok{color:var(--grn)}
-.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.filters input{flex:1 1 180px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center}.filters input[type=search],.filters #q{flex:1 1 180px}
+.filters label{color:var(--dim);font-size:13px;display:flex;gap:6px;align-items:center}
+.filters input[type=number]{width:90px}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th{text-align:left;color:var(--mut);font-weight:400;font-size:12px;padding:6px}
 td{padding:7px 6px;border-top:1px solid var(--line);vertical-align:top}
-td.num{font-family:'JetBrains Mono',monospace;text-align:right;white-space:nowrap}
+td.num,th.num{font-family:'JetBrains Mono',monospace;text-align:right;white-space:nowrap}
 .pill{display:inline-block;font-size:11px;padding:1px 6px;border-radius:9px;background:var(--bg3);color:var(--dim);margin:2px 3px 0 0}
 .st{font:600 12px 'JetBrains Mono',monospace}
 .star{background:none;border:0;font-size:18px;padding:2px 6px;color:var(--mut)}.star.on{color:var(--ac)}
 .note{width:100%;min-height:34px;font-size:13px;padding:5px 8px;resize:vertical}
-.msg{color:var(--dim);padding:30px 0;text-align:center}.err{color:var(--red)}
+.msg{color:var(--dim);padding:24px 0;text-align:center}.err{color:var(--red)}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.tabs button.on{border-color:var(--ac);color:var(--ac)}
-.tip{position:fixed;pointer-events:none;background:#000;color:var(--ink);font-size:12px;padding:4px 8px;border-radius:4px;display:none;z-index:9}
-@media(max-width:600px){th.hide,td.hide{display:none}}
+.tip{position:fixed;pointer-events:none;background:#000;color:var(--ink);font-size:12px;padding:4px 8px;border-radius:4px;display:none;z-index:9;max-width:280px}
+.pick{display:grid;grid-template-columns:28px minmax(0,1fr) 60px;gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
+.pick .ck{font:600 16px 'JetBrains Mono',monospace;color:var(--mut)}.pick.done .ck{color:var(--grn)}.pick.done a{text-decoration:line-through;color:var(--dim)}
+.why{font-size:12px;color:var(--org)}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{font:600 12px 'JetBrains Mono',monospace;min-width:30px;text-align:center;padding:3px 6px;border-radius:5px;background:var(--bg3);color:var(--mut)}
+.chip.live{background:#4a5a1a;color:#e0e8a0}.chip.up{background:#2d4a3c;color:#b8e0c8}.chip.owe{background:#5a2420;color:#ffb0a0}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--dim);margin-bottom:10px}.legend .chip{min-width:0}
+.cd{font-family:'JetBrains Mono',monospace;color:var(--ac);white-space:nowrap}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) 90px 90px;gap:6px 10px;font-size:14px}.vs .r{text-align:right;font-family:'JetBrains Mono',monospace}.vs .h{color:var(--mut);font-size:12px}
+.win{color:var(--grn)}
+.intro{max-width:640px;margin:20px auto;color:var(--dim)}.intro li{margin:4px 0}
+footer{color:var(--mut);font-size:13px;text-align:center;margin-top:30px}footer a{color:var(--dim)}
+@media(max-width:600px){th.hide,td.hide{display:none}.stat b{font-size:22px}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
-  <h1>cf<span>.</span>tracker <span id="who" style="color:var(--dim);font-size:15px"></span></h1>
-  <form id="hf"><input id="handle" placeholder="Codeforces handle" autocomplete="off" required><button class="pri">Load</button><button type="button" id="refresh" title="Refresh">↻</button></form>
+  <h1>cf<span>.</span>tracker <span id="who" style="color:var(--dim);font-size:14px"></span></h1>
+  <form id="hf"><input id="handle" placeholder="Codeforces handle" autocomplete="off" required><button class="pri">Load</button><button type="button" id="refresh" title="Refresh" aria-label="Refresh">↻</button></form>
 </header>
-<div id="status" class="msg">Enter your Codeforces handle to start.</div>
+<div id="status" class="msg" hidden></div>
+<div id="intro" class="intro">
+  <p>Enter any Codeforces handle to get:</p>
+  <ul>
+    <li><b>Practice picks</b>: unsolved problems a bit above your level, weighted toward your weakest tags</li>
+    <li>A <b>daily goal</b>, streak and solve heatmap</li>
+    <li>Your <b>upsolve list</b> and a per-contest breakdown of what you still owe</li>
+    <li><b>Virtual contests</b> you haven't tried and <b>upcoming contests</b> with countdowns</li>
+    <li>Rating graph, weak tags, and side-by-side <b>comparison with a friend</b></li>
+  </ul>
+  <p>No sign-up. Everything runs in your browser on the public Codeforces API.</p>
+</div>
 <main id="app" hidden>
+<nav id="nav"><a href="#overview">Overview</a><a href="#practice">Practice</a><a href="#contests">Contests</a><a href="#problems">Problems</a><a href="#compare">Compare</a></nav>
+
+<section id="v-overview">
   <div class="stats" id="stats"></div>
   <div class="card"><h2>Solved per day, last 12 months</h2><div class="heat" id="heat"></div></div>
   <div class="card"><h2>Rating</h2><div class="fig"><svg id="rg"></svg></div></div>
   <div class="grid2">
     <div class="card"><h2>Solved by problem rating</h2><div id="byr"></div></div>
-    <div class="card"><h2>Tags (weakest first: lowest solve rate)</h2><div class="tags" id="tags"></div></div>
+    <div class="card"><h2>Tags, weakest first (solve rate on attempted problems)</h2><div class="tags" id="tags"></div></div>
   </div>
+</section>
+
+<section id="v-practice" hidden>
+  <div class="card">
+    <h2>Daily goal</h2>
+    <div class="filters"><label>Problems per day <input type="number" id="goal" min="1" max="50"></label><span id="goaltxt" style="flex:1"></span></div>
+    <div class="prog" style="height:10px"><i id="goalbar"></i></div>
+  </div>
+  <div class="card">
+    <h2>Today's practice picks</h2>
+    <div class="filters">
+      <label>Rating <input type="number" id="pmin" step="100" min="800" max="3500"> to <input type="number" id="pmax" step="100" min="800" max="3500"></label>
+      <select id="ptag"><option value="">Weak tags first</option></select>
+      <label>Count <input type="number" id="pn" min="1" max="20" style="width:70px"></label>
+      <button class="pri" id="shuffle">New picks</button>
+    </div>
+    <div id="picks"><div class="msg">Loading the problem set…</div></div>
+    <p style="color:var(--mut);font-size:13px;margin:10px 0 0">Picks stay the same for the day until you press New picks. Solved ones get ticked when you refresh.</p>
+  </div>
+</section>
+
+<section id="v-contests" hidden>
+  <div class="card"><h2>Upcoming contests</h2><div id="upc"><div class="msg">Loading…</div></div></div>
+  <div class="card">
+    <h2>Virtual contests you haven't tried</h2>
+    <div class="filters"><select id="vtype"><option value="div3">Div. 3</option><option value="div4">Div. 4</option><option value="div2">Div. 2</option><option value="div12">Div. 1 + 2</option><option value="div1">Div. 1</option><option value="edu">Educational</option><option value="global">Global rounds</option><option value="all">All rounds</option></select><input id="vq" type="search" placeholder="Search contest name, e.g. Div. 3 or 2025"></div>
+    <div id="virt"><div class="msg">Loading…</div></div>
+  </div>
+  <div class="card">
+    <h2>Contest breakdown</h2>
+    <div class="legend"><span><span class="chip live">A</span> solved in contest</span><span><span class="chip up">A</span> upsolved later</span><span><span class="chip owe">A</span> attempted, not solved</span><span><span class="chip">A</span> not attempted</span></div>
+    <div id="cbd"></div>
+  </div>
+</section>
+
+<section id="v-problems" hidden>
   <div class="card">
     <div class="tabs" id="tabs">
       <button data-v="upsolve" class="on">Upsolve</button><button data-v="revisit">Revisit ★</button><button data-v="solved">Solved</button><button data-v="all">All attempted</button>
     </div>
     <div class="filters">
-      <input id="q" placeholder="Search name, id or tag">
+      <input id="q" type="search" placeholder="Search name, id, tag or note">
       <select id="rmin"></select><select id="rmax"></select>
     </div>
     <div style="overflow-x:auto"><table><thead><tr><th>Problem</th><th class="num">Rating</th><th>Status</th><th>★</th><th class="hide">Notes</th></tr></thead><tbody id="tb"></tbody></table></div>
     <div id="more" class="msg" style="padding:10px"></div>
   </div>
+</section>
+
+<section id="v-compare" hidden>
+  <div class="card">
+    <h2>Compare with a friend</h2>
+    <form id="cf"><input id="fh" placeholder="Friend's handle" autocomplete="off" required><button class="pri">Compare</button></form>
+    <div id="cmp" style="margin-top:14px"></div>
+  </div>
+  <div class="card" id="cmpg" hidden><h2>Rating</h2><div class="fig"><svg id="rg2"></svg></div></div>
+  <div class="card" id="cmpl" hidden></div>
+</section>
 </main>
-<footer style="color:var(--mut);font-size:13px;text-align:center;margin-top:30px">Uses the public <a href="https://codeforces.com/apiHelp" target="_blank" style="color:var(--dim)">Codeforces API</a>. Your stars and notes stay in your browser. · <a href="https://github.com/nisarg0510/cf-tracker" target="_blank" style="color:var(--dim)">Source on GitHub</a></footer>
+<footer>Uses the public <a href="https://codeforces.com/apiHelp" target="_blank">Codeforces API</a>. Your stars, notes and goal stay in your browser. · <a href="https://github.com/nisarg0510/cf-tracker" target="_blank">Source on GitHub</a></footer>
 </div>
 <div class="tip" id="tip"></div>
 <script>
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const dayKey=t=>{const d=new Date(t*1000);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const todayKey=()=>dayKey(Date.now()/1000);
 const rankColor=r=>r==null?'var(--dim)':r<1200?'#a89984':r<1400?'#b8bb26':r<1600?'#8ec07c':r<1900?'#83a598':r<2100?'#d3869b':r<2400?'#fe8019':'#fb4934';
-let marks=LS.get('cft.marks',{}); // key -> {star:bool, note:str}
-let P=[],view='upsolve',shown=60;
+const fmtDur=s=>{s=Math.max(0,Math.floor(s));const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=s%60;return d?`${d}d ${h}h ${m}m`:h?`${h}h ${m}m ${x}s`:`${m}m ${x}s`};
+const LIVE=new Set(['CONTESTANT','OUT_OF_COMPETITION','VIRTUAL']);
 
-async function api(m,q){
-  const r=await fetch('https://codeforces.com/api/'+m+'?'+q);
-  const j=await r.json();
-  if(j.status!=='OK')throw new Error(j.comment||'Codeforces API error');
-  return j.result;
-}
-async function load(h,force){
-  const cache=LS.get('cft.data',null);
-  if(!force&&cache&&cache.handle.toLowerCase()===h.toLowerCase()){render(cache);}
-  $('status').hidden=false;$('status').className='msg';$('status').textContent='Loading '+h+'…';
-  try{
-    const e=encodeURIComponent(h);
-    const [info,subs,rating]=await Promise.all([api('user.info','handles='+e),api('user.status','handle='+e),api('user.rating','handle='+e).catch(()=>[])]);
-    const data={handle:info[0].handle,info:info[0],subs:subs.map(s=>({t:s.creationTimeSeconds,v:s.verdict,pt:s.author&&s.author.participantType,p:s.problem})),rating,at:Date.now()};
-    LS.set('cft.handle',data.handle);LS.set('cft.data',data);render(data);
-  }catch(err){
-    $('status').hidden=false;$('status').className='msg err';
-    $('status').textContent='Could not load: '+err.message+(cache?' (showing saved data)':'');
-  }
+let marks=LS.get('cft.marks',{});
+let D=null,A=null,view='upsolve',shown=60,PSET=null,CONTESTS=null;
+
+// Codeforces API, one call at a time with retry on rate limit
+let apiQ=Promise.resolve();
+function api(m,qs){
+  const run=async()=>{for(let i=0;i<4;i++){
+    const r=await fetch('https://codeforces.com/api/'+m+(qs?'?'+qs:''));
+    let j;try{j=await r.json()}catch{throw new Error('Codeforces is not responding (HTTP '+r.status+')')}
+    if(j.status==='OK')return j.result;
+    if(/limit/i.test(j.comment||'')){await sleep(2100);continue}
+    throw new Error(j.comment||'Codeforces API error');
+  }throw new Error('Codeforces rate limit, try again in a few seconds')};
+  const p=apiQ.then(run);apiQ=p.catch(()=>{}).then(()=>sleep(250));return p;
 }
 function pkey(p){return p.contestId?p.contestId+p.index:(p.problemsetName||'x')+'-'+p.index}
 function plink(p){if(!p.contestId)return 'https://codeforces.com/problemset';return p.contestId>=100000?`https://codeforces.com/gym/${p.contestId}/problem/${p.index}`:`https://codeforces.com/problemset/problem/${p.contestId}/${p.index}`}
 
-function render(d){
-  $('status').hidden=true;$('app').hidden=false;$('handle').value=d.handle;
-  const r=d.info.rating;
-  $('who').innerHTML=`<a href="https://codeforces.com/profile/${encodeURIComponent(d.handle)}" target="_blank" style="color:${rankColor(r)}">${esc(d.handle)}</a> · updated ${new Date(d.at).toLocaleString()}`;
-  // build problems
+async function fetchUser(h){
+  const e=encodeURIComponent(h);
+  const info=await api('user.info','handles='+e),subs=await api('user.status','handle='+e),rating=await api('user.rating','handle='+e).catch(()=>[]);
+  const probs={},S=[];
+  for(const s of subs){const k=pkey(s.problem);if(!probs[k]){const p=s.problem;probs[k]={contestId:p.contestId,index:p.index,name:p.name,rating:p.rating,tags:p.tags,problemsetName:p.problemsetName}}S.push([s.creationTimeSeconds,s.verdict,s.author&&s.author.participantType,k])}
+  return {v:2,handle:info[0].handle,info:info[0],probs,subs:S,rating:rating.map(c=>({id:c.contestId,n:c.contestName,rank:c.rank,o:c.oldRating,r:c.newRating,t:c.ratingUpdateTimeSeconds})),at:Date.now()};
+}
+function analyze(d){
   const map=new Map();
-  for(const s of [...d.subs].sort((a,b)=>a.t-b.t)){
-    const k=pkey(s.p);let o=map.get(k);
-    if(!o){o={k,p:s.p,tries:0,wa:0,ac:null,first:s.t,last:s.t,contest:false};map.set(k,o)}
-    o.last=s.t;if(s.pt&&s.pt!=='PRACTICE')o.contest=true;
-    if(o.ac==null){o.tries++;if(s.v==='OK')o.ac=s.t;else if(s.v!=='COMPILATION_ERROR'&&s.v!=='SKIPPED'&&s.v!=='TESTING')o.wa++;}
+  for(const [t,v,pt,k] of [...d.subs].sort((a,b)=>a[0]-b[0])){
+    let o=map.get(k);if(!o){o={k,p:d.probs[k],tries:0,wa:0,ac:null,liveAc:false,first:t,last:t,contest:false,cid:d.probs[k].contestId,ptimes:[]};map.set(k,o)}
+    o.last=t;if(pt&&LIVE.has(pt)){o.contest=true;o.ptimes.push(t)}
+    if(o.ac==null){o.tries++;if(v==='OK'){o.ac=t;o.liveAc=!!(pt&&LIVE.has(pt))}else if(!['COMPILATION_ERROR','SKIPPED','TESTING'].includes(v))o.wa++}
   }
-  P=[...map.values()];
-  const solved=P.filter(o=>o.ac);
-  // days
+  const P=[...map.values()],solved=P.filter(o=>o.ac);
   const days={};for(const o of solved){const k=dayKey(o.ac);days[k]=(days[k]||0)+1}
-  const today=new Date();today.setHours(12,0,0,0);
-  const dk=dt=>dayKey(dt.getTime()/1000);
-  let streak=0,c=new Date(today);if(!days[dk(c)])c.setDate(c.getDate()-1);
-  while(days[dk(c)]){streak++;c.setDate(c.getDate()-1)}
+  const today=new Date();today.setHours(12,0,0,0);const dk=dt=>dayKey(dt.getTime()/1000);
+  let streak=0;const c=new Date(today);if(!days[dk(c)])c.setDate(c.getDate()-1);while(days[dk(c)]){streak++;c.setDate(c.getDate()-1)}
   let best=0,run=0,prev=null;for(const k of Object.keys(days).sort()){const t=new Date(k+'T12:00');run=prev&&Math.round((t-prev)/864e5)===1?run+1:1;best=Math.max(best,run);prev=t}
-  const wk=new Date(today);wk.setDate(wk.getDate()-6);wk.setHours(0,0,0,0);const week=solved.filter(o=>o.ac*1000>=wk.getTime()).length;
-  const ups=P.filter(o=>!o.ac&&o.contest);
-  const stat=(v,l,col)=>`<div class="stat"><b style="color:${col||'var(--ink)'}">${esc(v)}</b><small>${l}</small></div>`;
-  $('stats').innerHTML=stat(r??'unrated','rating'+(d.info.maxRating?' · max '+d.info.maxRating:''),rankColor(r))+stat(solved.length,'problems solved','var(--grn)')
-    +stat(days[dk(today)]||0,'solved today')+stat(week,'last 7 days')+stat(streak+'d','streak · best '+best+'d','var(--ac)')+stat(ups.length,'to upsolve','var(--org)');
-  heat(days,today);ratingGraph(d.rating);byRating(solved);tags();
-  const rs=[...new Set(P.map(o=>o.p.rating).filter(Boolean))].sort((a,b)=>a-b);
+  const ago=n=>{const w=new Date(today);w.setDate(w.getDate()-(n-1));w.setHours(0,0,0,0);return solved.filter(o=>o.ac*1000>=w.getTime()).length};
+  const tags={};for(const o of P)for(const g of o.p.tags||[]){const x=tags[g]||(tags[g]={a:0,s:0,w:0});x.a++;if(o.ac)x.s++;x.w+=o.wa}
+  return {P,map,solved,days,today,streak,best,week:ago(7),month:ago(30),todayN:days[todayKey()]||0,tags,ups:P.filter(o=>!o.ac&&o.contest)};
+}
+
+async function load(h,force){
+  const cache=LS.get('cft.data',null);
+  if(!force&&cache&&cache.v===2&&cache.handle.toLowerCase()===h.toLowerCase())render(cache);
+  setStatus('Loading '+h+'…');
+  try{
+    const d=await fetchUser(h);
+    LS.set('cft.handle',d.handle);if(!LS.set('cft.data',d))try{localStorage.removeItem('cft.data')}catch{}
+    render(d);setStatus('');
+  }catch(err){setStatus('Could not load: '+err.message+(D?' (showing saved data)':''),true)}
+}
+function setStatus(t,err){const s=$('status');s.hidden=!t;s.textContent=t;s.className='msg'+(err?' err':'')}
+
+function render(d){
+  D=d;A=analyze(d);
+  $('intro').hidden=true;$('app').hidden=false;$('handle').value=d.handle;
+  const r=d.info.rating;
+  $('who').innerHTML=`<a href="https://codeforces.com/profile/${encodeURIComponent(d.handle)}" target="_blank" style="color:${rankColor(r)}">${esc(d.handle)}</a> · updated ${esc(new Date(d.at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}))}`;
+  const goal=getGoal(),gp=Math.min(100,A.todayN/goal*100);
+  const stat=(v,l,col,extra)=>`<div class="stat"><b style="color:${col||'var(--ink)'}">${esc(v)}</b><small>${l}</small>${extra||''}</div>`;
+  $('stats').innerHTML=stat(r??'unrated','rating'+(d.info.maxRating?' · max '+d.info.maxRating:''),rankColor(r))
+    +stat(A.solved.length,'problems solved','var(--grn)')
+    +stat(A.todayN+'/'+goal,'daily goal'+(A.todayN>=goal?' · done!':''),A.todayN>=goal?'var(--grn)':'var(--ink)',`<div class="prog"><i style="width:${gp}%"></i></div>`)
+    +stat(A.week,'last 7 days · '+A.month+' in 30')
+    +stat(A.streak+'d','streak · best '+A.best+'d','var(--ac)')
+    +stat(A.ups.length,'to upsolve','var(--org)')
+    +`<div class="stat" id="nextc"><b class="cd" style="font-size:18px">…</b><small>next contest</small></div>`;
+  heat(A.days,A.today);rgSeries=[{data:d.rating,col:'#fabd2f'}];drawRG();byRating(A.solved);tagTable();
+  const rs=[...new Set(A.P.map(o=>o.p.rating).filter(Boolean))].sort((a,b)=>a-b);
   const opts=(sel,lab)=>`<option value="">${lab}</option>`+rs.map(x=>`<option ${x==sel?'selected':''}>${x}</option>`).join('');
   const a=$('rmin').value,b=$('rmax').value;$('rmin').innerHTML=opts(a,'min rating');$('rmax').innerHTML=opts(b,'max rating');
-  table();
+  table();goalUI();
+  const tg=Object.keys(A.tags).sort();const ps=$('ptag').value;
+  $('ptag').innerHTML='<option value="">Weak tags first</option>'+tg.map(t=>`<option ${t===ps?'selected':''}>${esc(t)}</option>`).join('');
+  ensurePset().then(()=>{practice();breakdown()}).catch(e=>{$('picks').innerHTML=`<div class="msg err">${esc(e.message)}</div>`});
+  ensureContests().then(()=>{contests();breakdown()}).catch(e=>{$('upc').innerHTML=$('virt').innerHTML=`<div class="msg err">${esc(e.message)}</div>`});
+  breakdown();
 }
+
+/* ---------- overview ---------- */
 function heat(days,today){
   const cs=13,gap=3,start=new Date(today);start.setDate(start.getDate()-364-start.getDay());
   let cells='',months='',lastM=-1,col=0;
@@ -163,36 +269,134 @@ function heat(days,today){
   const lab=['','Mon','','Wed','','Fri',''].map((t,i)=>`<text x="0" y="${i*(cs+gap)+26}" fill="#7c6f64" font-size="10">${t}</text>`).join('');
   $('heat').innerHTML=`<svg width="${(col+1)*(cs+gap)+30}" height="${7*(cs+gap)+18}">${months}${lab}${cells}</svg>`;
 }
-let rgData=[];
-function ratingGraph(rt){rgData=rt||[];drawRG()}
-function drawRG(){
-  const s=$('rg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
-  if(!rgData.length){s.innerHTML=`<text x="${W/2}" y="${H/2}" fill="#7c6f64" text-anchor="middle">No rated contests yet</text>`;return}
-  const L=44,R=10,T=10,B=24,xs=rgData.map(c=>c.ratingUpdateTimeSeconds),ys=rgData.map(c=>c.newRating);
-  let y0=Math.min(...ys)-100,y1=Math.max(...ys)+100;const x0=Math.min(...xs),x1=Math.max(...xs)||x0+1;
+let rgSeries=[],rgSeries2=[];
+function drawRatings(s,series){
+  const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const all=series.flatMap(x=>x.data);
+  if(!all.length){s.innerHTML=`<text x="${W/2}" y="${H/2}" fill="#7c6f64" text-anchor="middle">No rated contests yet</text>`;return}
+  const L=44,R=10,T=10,B=24,xs=all.map(c=>c.t),ys=all.map(c=>c.r);
+  const y0=Math.min(...ys)-100,y1=Math.max(...ys)+100,x0=Math.min(...xs),x1=Math.max(...xs);
   const X=t=>L+(x1===x0?(W-L-R)/2:(t-x0)/(x1-x0)*(W-L-R)),Y=v=>T+(y1-v)/(y1-y0)*(H-T-B);
   const bands=[[0,1200,'#3a3a3a'],[1200,1400,'#2f3a24'],[1400,1600,'#2a3a33'],[1600,1900,'#27333a'],[1900,2100,'#3a2b36'],[2100,2400,'#3d2e22'],[2400,5000,'#3d2424']];
   let g=bands.filter(([a,b])=>b>y0&&a<y1).map(([a,b,c])=>`<rect x="${L}" y="${Y(Math.min(b,y1))}" width="${W-L-R}" height="${Y(Math.max(a,y0))-Y(Math.min(b,y1))}" fill="${c}"/>`).join('');
   const step=(y1-y0)>800?400:200;for(let v=Math.ceil(y0/step)*step;v<=y1;v+=step)g+=`<text x="${L-6}" y="${Y(v)+4}" fill="#7c6f64" font-size="11" text-anchor="end">${v}</text>`;
-  g+=`<polyline fill="none" stroke="#fabd2f" stroke-width="2" points="${rgData.map(c=>X(c.ratingUpdateTimeSeconds)+','+Y(c.newRating)).join(' ')}"/>`;
-  g+=rgData.map(c=>`<circle cx="${X(c.ratingUpdateTimeSeconds)}" cy="${Y(c.newRating)}" r="4" fill="#fabd2f" data-t="${esc(c.contestName)} · rank ${c.rank} · ${c.newRating} (${c.newRating-c.oldRating>=0?'+':''}${c.newRating-c.oldRating})"/>`).join('');
+  for(const se of series){if(!se.data.length)continue;
+    g+=`<polyline fill="none" stroke="${se.col}" stroke-width="2" points="${se.data.map(c=>X(c.t)+','+Y(c.r)).join(' ')}"/>`;
+    if(se.data.length<=300)g+=se.data.map(c=>`<circle cx="${X(c.t)}" cy="${Y(c.r)}" r="3.5" fill="${se.col}" data-t="${esc((se.name?se.name+' · ':'')+c.n)} · rank ${c.rank} · ${c.r} (${c.r-c.o>=0?'+':''}${c.r-c.o})"/>`).join('')}
   if(W>520)g+=`<text x="${L}" y="${H-6}" fill="#7c6f64" font-size="11">${new Date(x0*1000).toLocaleDateString()}</text><text x="${W-R}" y="${H-6}" fill="#7c6f64" font-size="11" text-anchor="end">${new Date(x1*1000).toLocaleDateString()}</text>`;
   s.innerHTML=g;
 }
+const drawRG=()=>drawRatings($('rg'),rgSeries),drawRG2=()=>drawRatings($('rg2'),rgSeries2);
 const rgObs=new ResizeObserver(drawRG);rgObs.observe($('rg'));
+const rgObs2=new ResizeObserver(drawRG2);rgObs2.observe($('rg2'));
 function byRating(solved){
   const m={};for(const o of solved){const r=o.p.rating||0;m[r]=(m[r]||0)+1}
   const ks=Object.keys(m).map(Number).sort((a,b)=>a-b),mx=Math.max(1,...Object.values(m));
   $('byr').innerHTML=ks.length?ks.map(k=>`<div class="row"><span style="color:${k?rankColor(k):'var(--mut)'}">${k||'—'}</span><div class="bar" style="width:${m[k]/mx*100}%;background:${k?rankColor(k):'var(--mut)'}"></div><span class="n">${m[k]}</span></div>`).join(''):'<div class="msg">Nothing solved yet</div>';
 }
-function tags(){
-  const t={};for(const o of P)for(const g of o.p.tags||[]){const x=t[g]||(t[g]={a:0,s:0,w:0});x.a++;if(o.ac)x.s++;x.w+=o.wa}
-  const rows=Object.entries(t).map(([g,x])=>({g,...x,rate:x.s/x.a})).sort((a,b)=>a.rate-b.rate||b.a-a.a);
-  $('tags').innerHTML='<span class="h">tag</span><span class="h r">solved</span><span class="h r">rate</span>'+rows.map(x=>`<a href="#" data-tag="${esc(x.g)}">${esc(x.g)}</a><span class="r">${x.s}/${x.a}</span><span class="r ${x.rate<.6?'bad':x.rate>=.85?'ok':''}">${Math.round(x.rate*100)}%</span>`).join('');
+function tagTable(){
+  const rows=Object.entries(A.tags).map(([g,x])=>({g,...x,rate:x.s/x.a})).sort((a,b)=>a.rate-b.rate||b.a-a.a);
+  $('tags').innerHTML='<span class="h">tag</span><span class="h r">solved</span><span class="h r">rate</span>'+rows.map(x=>`<a href="#problems" data-tag="${esc(x.g)}">${esc(x.g)}</a><span class="r">${x.s}/${x.a}</span><span class="r ${x.rate<.6?'bad':x.rate>=.85?'ok':''}">${Math.round(x.rate*100)}%</span>`).join('');
 }
+
+/* ---------- daily goal ---------- */
+function getGoal(){return Math.max(1,+LS.get('cft.goal',3)||3)}
+function goalUI(){
+  const g=getGoal(),n=A?A.todayN:0;$('goal').value=g;
+  $('goaltxt').textContent=n>=g?`${n} solved today. Goal done, nice work.`:`${n} of ${g} solved today. ${g-n} to go.`;
+  $('goalbar').style.width=Math.min(100,n/g*100)+'%';
+}
+
+/* ---------- practice picker ---------- */
+async function ensurePset(){
+  if(PSET)return PSET;
+  const c=LS.get('cft.pset',null);
+  if(c&&Date.now()-c.at<864e5){PSET=c.list;return PSET}
+  const r=await api('problemset.problems','');
+  PSET=r.problems.filter(p=>p.rating&&p.contestId).map(p=>[p.contestId,p.index,p.name,p.rating,p.tags]);
+  LS.set('cft.pset',{at:Date.now(),list:PSET});return PSET;
+}
+const pobj=a=>({contestId:a[0],index:a[1],name:a[2],rating:a[3],tags:a[4]});
+function baseRating(){
+  if(D.info.rating)return Math.max(800,Math.round(D.info.rating/100)*100);
+  const rs=A.solved.map(o=>o.p.rating).filter(Boolean).sort((a,b)=>b-a).slice(0,10);
+  return rs.length?Math.max(800,Math.round(rs.reduce((a,b)=>a+b,0)/rs.length/100)*100):800;
+}
+function tagWeight(){
+  const w={},why={};
+  for(const [g,x] of Object.entries(A.tags)){if(x.a>=3){w[g]=1+2*(1-x.s/x.a);why[g]=`weak tag: ${g} (${Math.round(x.s/x.a*100)}% solve rate)`}else{w[g]=1.6;why[g]=`little practice: ${g}`}}
+  return {w,why};
+}
+function newPicks(){
+  const min=+$('pmin').value,max=+$('pmax').value,n=Math.min(20,Math.max(1,+$('pn').value||5)),tag=$('ptag').value;
+  const {w}=tagWeight();
+  const cand=PSET.filter(a=>a[3]>=min&&a[3]<=max&&!A.map.has(a[0]+a[1])&&!a[4].includes('*special')&&(!tag||a[4].includes(tag)));
+  const scored=cand.map(a=>{let wt=1;for(const g of a[4])wt=Math.max(wt,w[g]??1.6);if(a[0]>1500)wt*=1.3;return [Math.random()**(1/wt),a]});
+  scored.sort((x,y)=>y[0]-x[0]);
+  const keys=scored.slice(0,n).map(x=>x[1][0]+x[1][1]);
+  LS.set('cft.picks',{date:todayKey(),handle:D.handle,keys,min,max,n,tag});
+  return keys;
+}
+function practice(){
+  const saved=LS.get('cft.picks',null),base=baseRating();
+  const same=saved&&saved.date===todayKey()&&saved.handle===D.handle;
+  if(!$('pmin').value||!same&&!$('pmin').dataset.touched){$('pmin').value=same?saved.min:base+100;$('pmax').value=same?saved.max:base+300;$('pn').value=same?saved.n:5}
+  const keys=same?saved.keys:newPicks();
+  showPicks(keys);
+}
+function showPicks(keys){
+  const idx=new Map(PSET.map(a=>[a[0]+a[1],a]));const {w,why}=tagWeight();
+  const items=keys.map(k=>idx.get(k)).filter(Boolean);
+  if(!items.length){$('picks').innerHTML='<div class="msg">No unsolved problems match. Widen the rating range or pick another tag.</div>';return}
+  let done=0;
+  $('picks').innerHTML=items.map(a=>{const p=pobj(a),o=A.map.get(a[0]+a[1]),ok=o&&o.ac;if(ok)done++;
+    let bt=null,bw=0;for(const g of p.tags){const x=w[g]??1.6;if(x>bw){bw=x;bt=g}}
+    return `<div class="pick ${ok?'done':''}"><span class="ck">${ok?'✓':o?'…':'○'}</span><div><a href="${plink(p)}" target="_blank"><span class="st" style="color:var(--dim)">${esc(a[0]+a[1])}</span> ${esc(p.name)}</a><br>${bt?`<span class="why">${esc(why[bt]||'new tag: '+bt)}</span> `:''}${p.tags.map(g=>`<span class="pill">${esc(g)}</span>`).join('')}</div><span class="num st" style="text-align:right;color:${rankColor(p.rating)}">${p.rating}</span></div>`}).join('')
+    +`<p style="margin:10px 0 0;color:var(--dim);font-size:13px">${done} of ${items.length} picks solved.</p>`;
+}
+
+/* ---------- contests ---------- */
+async function ensureContests(){if(!CONTESTS)CONTESTS=await api('contest.list','gym=false');return CONTESTS}
+function contests(){
+  const up=CONTESTS.filter(c=>c.phase==='BEFORE').sort((a,b)=>a.startTimeSeconds-b.startTimeSeconds);
+  $('upc').innerHTML=up.length?`<div style="overflow-x:auto"><table><thead><tr><th>Contest</th><th>Starts</th><th class="num">Length</th><th class="num">In</th></tr></thead><tbody>${up.map(c=>`<tr><td><a href="https://codeforces.com/contests/${c.id}" target="_blank">${esc(c.name)}</a></td><td style="white-space:nowrap">${esc(new Date(c.startTimeSeconds*1000).toLocaleString([], {weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</td><td class="num">${fmtDur(c.durationSeconds).replace(/ 0s$/,'')}</td><td class="num cd" data-start="${c.startTimeSeconds}"></td></tr>`).join('')}</tbody></table></div>`:'<div class="msg">No contests scheduled right now.</div>';
+  const nx=up[0];$('nextc')&&($('nextc').innerHTML=nx?`<b class="cd" style="font-size:18px" data-start="${nx.startTimeSeconds}"></b><small><a href="https://codeforces.com/contests/${nx.id}" target="_blank">${esc(nx.name)}</a></small>`:'<b style="font-size:18px">—</b><small>no contest scheduled</small>');
+  tick();virtual();
+}
+function tick(){const now=Date.now()/1000;for(const e of document.querySelectorAll('[data-start]')){const s=+e.dataset.start-now;e.textContent=s>0?fmtDur(s):'started'}}
+const tickTimer=setInterval(tick,1000);
+function virtual(){
+  if(!CONTESTS||!A)return;
+  const t=$('vtype').value,tried=new Set(A.P.filter(o=>o.cid).map(o=>o.cid));
+  const q=$('vq').value.trim().toLowerCase();const base={div3:n=>/Div\. ?3/.test(n),div4:n=>/Div\. ?4/.test(n),div2:n=>/Div\. ?2/.test(n)&&!/Educational|Div\. ?1 ?\+ ?2/.test(n),div12:n=>/Div\. ?1 ?\+ ?2/.test(n),div1:n=>/Div\. ?1(?! ?\+)/.test(n),edu:n=>/Educational/.test(n),global:n=>/Global/.test(n),all:()=>true}[t];const test=n=>base(n)&&(!q||n.toLowerCase().includes(q));
+  const L=CONTESTS.filter(c=>c.phase==='FINISHED'&&c.type!=='IOI'&&test(c.name)&&!tried.has(c.id)).sort((a,b)=>b.startTimeSeconds-a.startTimeSeconds);
+  const total=CONTESTS.filter(c=>c.phase==='FINISHED'&&test(c.name)).length;
+  $('virt').innerHTML=L.length?`<p style="color:var(--dim);font-size:13px;margin:0 0 6px">${L.length} of ${total} not tried yet, newest first.</p><div style="overflow-x:auto"><table><tbody>${L.slice(0,25).map(c=>`<tr><td><a href="https://codeforces.com/contest/${c.id}" target="_blank">${esc(c.name)}</a></td><td style="white-space:nowrap;color:var(--dim)">${esc(new Date(c.startTimeSeconds*1000).toLocaleDateString())}</td><td class="num"><a href="https://codeforces.com/contest/${c.id}/virtual" target="_blank" style="color:var(--ac)">Start virtual →</a></td></tr>`).join('')}</tbody></table></div>`:`<div class="msg">You've tried every one of these. Impressive.</div>`;
+}
+function breakdown(){
+  const by=new Map();
+  for(const o of A.P){if(!o.cid)continue;let c=by.get(o.cid);if(!c){c={id:o.cid,probs:[],t:0};by.set(o.cid,c)}c.probs.push(o);if(o.ptimes.length)c.t=Math.max(c.t,o.ptimes[0])}
+  const rat=new Map(D.rating.map(r=>[r.id,r]));
+  const names=new Map((CONTESTS||[]).map(c=>[c.id,c.name]));
+  const L=[...by.values()].filter(c=>c.t).sort((a,b)=>b.t-a.t);
+  let owe=0;
+  const html=L.slice(0,40).map(c=>{
+    const mine=new Map(c.probs.map(o=>[o.p.index,o]));
+    let letters=PSET?PSET.filter(a=>a[0]===c.id).map(a=>a[1]):[];
+    letters=[...new Set([...letters,...mine.keys()])].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+    const chips=letters.map(l=>{const o=mine.get(l);let cl='',tt='not attempted';
+      if(o){if(o.ac&&o.liveAc){cl='live';tt='solved in contest'}else if(o.ac){cl='up';tt='upsolved'}else{cl='owe';tt=`attempted ${o.tries}×, not solved`;owe++}}
+      return `<a class="chip ${cl}" href="${plink({contestId:c.id,index:l})}" target="_blank" data-t="${esc(l)}: ${tt}">${esc(l)}</a>`}).join('');
+    const r=rat.get(c.id),nm=r?r.n:names.get(c.id)||'Contest '+c.id;
+    const dl=r?r.r-r.o:null;
+    return `<tr><td><a href="https://codeforces.com/contest/${c.id}" target="_blank">${esc(nm)}</a><div style="color:var(--mut);font-size:12px">${esc(new Date(c.t*1000).toLocaleDateString())}${r?' · rank '+r.rank:' · unrated / virtual'}</div></td><td class="num" style="color:${dl==null?'var(--mut)':dl>=0?'var(--grn)':'var(--red)'}">${dl==null?'':(dl>=0?'+':'')+dl}</td><td><div class="chips">${chips}</div></td></tr>`}).join('');
+  $('cbd').innerHTML=L.length?`<p style="color:var(--dim);font-size:13px;margin:0 0 6px">${owe} problems still owed in your last ${Math.min(40,L.length)} contests.</p><div style="overflow-x:auto"><table><thead><tr><th>Contest</th><th class="num">Δ</th><th>Problems</th></tr></thead><tbody>${html}</tbody></table></div>`:'<div class="msg">No contests yet. Your first Div. 3 will show up here.</div>';
+}
+
+/* ---------- problems table ---------- */
 function table(){
   const q=$('q').value.trim().toLowerCase(),a=+$('rmin').value||0,b=+$('rmax').value||1e9;
-  let L=P.filter(o=>view==='all'||(view==='solved'&&o.ac)||(view==='upsolve'&&!o.ac&&o.contest)||(view==='revisit'&&marks[o.k]?.star));
+  let L=A.P.filter(o=>view==='all'||(view==='solved'&&o.ac)||(view==='upsolve'&&!o.ac&&o.contest)||(view==='revisit'&&marks[o.k]?.star));
   L=L.filter(o=>{const r=o.p.rating||0;if((a||b<1e9)&&!r)return false;return r>=a&&r<=b});
   if(q)L=L.filter(o=>(o.k+' '+o.p.name+' '+(o.p.tags||[]).join(' ')+' '+(marks[o.k]?.note||'')).toLowerCase().includes(q));
   L.sort(view==='upsolve'?(x,y)=>(x.p.rating||9999)-(y.p.rating||9999):(x,y)=>(y.ac||y.last)-(x.ac||x.last));
@@ -206,19 +410,52 @@ function table(){
   $('more').innerHTML=L.length>shown?`<button id="mb">Show more (${L.length-shown} left)</button>`:'';
 }
 function setMark(k,f){const m=marks[k]||{};f(m);if(!m.star&&!m.note)delete marks[k];else marks[k]=m;LS.set('cft.marks',marks)}
+function setView(v){view=v;shown=60;for(const x of $('tabs').children)x.classList.toggle('on',x.dataset.v===v);table()}
 
-$('hf').addEventListener('submit',e=>{e.preventDefault();shown=60;load($('handle').value.trim(),true)});
+/* ---------- compare ---------- */
+async function compare(h){
+  $('cmp').innerHTML='<div class="msg">Loading '+esc(h)+'…</div>';
+  try{
+    const f=await fetchUser(h),B=analyze(f),me=D.handle,fr=f.handle;
+    const rows=[['Rating',D.info.rating||0,f.info.rating||0],['Max rating',D.info.maxRating||0,f.info.maxRating||0],['Problems solved',A.solved.length,B.solved.length],['Solved last 30 days',A.month,B.month],['Rated contests',D.rating.length,f.rating.length],['Current streak',A.streak,B.streak],['Best streak',A.best,B.best],
+      ['Avg rating of solved',avg(A.solved),avg(B.solved)],['Hardest solved',mx(A.solved),mx(B.solved)]];
+    let html=`<div class="vs"><span class="h"></span><span class="h r" style="color:#fabd2f">${esc(me)}</span><span class="h r" style="color:#83a598">${esc(fr)}</span>`+rows.map(([l,a,b])=>`<span>${l}</span><span class="r ${a>b?'win':''}">${a}</span><span class="r ${b>a?'win':''}">${b}</span>`).join('')+'</div>';
+    const tg=[...new Set([...Object.keys(A.tags),...Object.keys(B.tags)])].map(g=>[g,A.tags[g]?.s||0,B.tags[g]?.s||0]).sort((x,y)=>(y[1]+y[2])-(x[1]+x[2])).slice(0,15);
+    html+=`<h2 style="margin-top:20px">Solved by tag (top 15)</h2><div class="vs">`+tg.map(([g,a,b])=>`<span>${esc(g)}</span><span class="r ${a>b?'win':''}">${a}</span><span class="r ${b>a?'win':''}">${b}</span>`).join('')+'</div>';
+    $('cmp').innerHTML=html;
+    rgSeries2=[{data:D.rating,col:'#fabd2f',name:me},{data:f.rating,col:'#83a598',name:fr}];$('cmpg').hidden=false;drawRG2();
+    const lim=baseRating()+300;
+    const theirs=B.solved.filter(o=>o.p.rating&&o.p.rating<=lim&&!A.map.get(o.k)?.ac).sort((x,y)=>x.p.rating-y.p.rating).slice(0,30);
+    $('cmpl').hidden=false;
+    $('cmpl').innerHTML=`<h2>Solved by ${esc(fr)}, not by you (rating ≤ ${lim})</h2>`+(theirs.length?`<table><tbody>${theirs.map(o=>`<tr><td><a href="${plink(o.p)}" target="_blank"><span class="st" style="color:var(--dim)">${esc(o.k)}</span> ${esc(o.p.name)}</a><br>${(o.p.tags||[]).map(g=>`<span class="pill">${esc(g)}</span>`).join('')}</td><td class="num" style="color:${rankColor(o.p.rating)}">${o.p.rating}</td></tr>`).join('')}</tbody></table>`:'<div class="msg">Nothing here. You have solved everything they have at this level.</div>');
+  }catch(e){$('cmp').innerHTML=`<div class="msg err">Could not load: ${esc(e.message)}</div>`}
+}
+const avg=s=>{const r=s.map(o=>o.p.rating).filter(Boolean);return r.length?Math.round(r.reduce((a,b)=>a+b,0)/r.length):0};
+const mx=s=>Math.max(0,...s.map(o=>o.p.rating||0));
+
+/* ---------- routing & events ---------- */
+const VIEWS=['overview','practice','contests','problems','compare'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'overview';for(const x of VIEWS)$('v-'+x).hidden=x!==v;for(const a of $('nav').children)a.classList.toggle('on',a.getAttribute('href')==='#'+v)}
+addEventListener('hashchange',route);route();
+
+$('hf').addEventListener('submit',e=>{e.preventDefault();shown=60;$('pmin').value='';load($('handle').value.trim(),true)});
 $('refresh').addEventListener('click',()=>{const h=$('handle').value.trim()||LS.get('cft.handle','');if(h)load(h,true)});
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;shown=60;for(const x of $('tabs').children)x.classList.toggle('on',x===b);table()});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v)});
 for(const id of ['q','rmin','rmax'])$(id).addEventListener('input',()=>{shown=60;table()});
 $('tb').addEventListener('click',e=>{const b=e.target.closest('.star');if(!b)return;setMark(b.dataset.k,m=>m.star=!m.star);b.classList.toggle('on');if(view==='revisit')table()});
 $('tb').addEventListener('input',e=>{if(e.target.classList.contains('note'))setMark(e.target.dataset.k,m=>m.note=e.target.value)});
 $('more').addEventListener('click',e=>{if(e.target.id==='mb'){shown+=60;table()}});
-$('tags').addEventListener('click',e=>{const a=e.target.closest('[data-tag]');if(!a)return;e.preventDefault();$('q').value=a.dataset.tag;view='all';for(const x of $('tabs').children)x.classList.toggle('on',x.dataset.v==='all');table();$('tabs').scrollIntoView({behavior:'smooth'})});
+$('tags').addEventListener('click',e=>{const a=e.target.closest('[data-tag]');if(!a)return;$('q').value=a.dataset.tag;setView('all')});
+$('goal').addEventListener('input',()=>{const g=Math.min(50,Math.max(1,+$('goal').value||1));LS.set('cft.goal',g);if(D)render(D)});
+$('shuffle').addEventListener('click',()=>{if(PSET&&A)showPicks(newPicks())});
+for(const id of ['pmin','pmax','pn'])$(id).addEventListener('change',()=>{$('pmin').dataset.touched=1});
+$('ptag').addEventListener('change',()=>{if(PSET&&A)showPicks(newPicks())});
+$('vtype').addEventListener('change',virtual);$('vq').addEventListener('input',virtual);
+$('cf').addEventListener('submit',e=>{e.preventDefault();if(D)compare($('fh').value.trim())});
 const tip=$('tip');
-document.addEventListener('mousemove',e=>{const t=e.target.closest&&e.target.closest('[data-t]');if(t){tip.textContent=t.dataset.t;tip.style.display='block';tip.style.left=Math.min(e.clientX+12,innerWidth-260)+'px';tip.style.top=e.clientY+14+'px'}else tip.style.display='none'});
+document.addEventListener('mousemove',e=>{const t=e.target.closest&&e.target.closest('[data-t]');if(t){tip.textContent=t.dataset.t;tip.style.display='block';tip.style.left=Math.min(e.clientX+12,innerWidth-290)+'px';tip.style.top=e.clientY+14+'px'}else tip.style.display='none'});
 
-const h0=LS.get('cft.handle','');
+const qh=new URLSearchParams(location.search).get('handle'),h0=qh||LS.get('cft.handle','');
 if(h0){$('handle').value=h0;load(h0,false)}
 }
 </script>
