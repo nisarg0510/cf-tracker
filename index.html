@@ -483,10 +483,10 @@ function countUp(el){
 function achList(){
   const L=[],sv=A.solved.length,mxr=mx(A.solved),ups=A.solved.filter(o=>o.contest&&!o.liveAc).length,tg=Object.values(A.tags).filter(x=>x.s>0).length,rc=D.rating.length,peak=D.info.maxRating||0;
   const tier=(id,ic,name,desc,val,goals)=>goals.forEach(g=>L.push({id:id+g,tier:id,ic,name:typeof name==='function'?name(g):name.replace('#',g),desc:desc.replace('#',g),val,goal:g}));
-  tier('solved','✅',g=>g===1?'First AC':g+' solved','Solve # problems',sv,[1,10,50,100,250,500,1000]);
+  tier('solved','✅',g=>g===1?'First AC':g+' solved','Solve # problems',sv,[1,10,50,100,250,500,1000]);L[0].desc='Solve your first problem';
   tier('streak','🔥','#-day streak','Solve something # days in a row',A.best,[3,7,14,30,100]);
   tier('hard','⛰️','Beat #','Solve a #-rated problem',mxr,[1000,1200,1400,1600,1900,2100,2400]);
-  tier('contests','🏁',g=>g===1?'First contest':g+' contests','Take part in # rated contests',rc,[1,5,10,25,50]);
+  tier('contests','🏁',g=>g===1?'First contest':g+' contests','Take part in # rated contests',rc,[1,5,10,25,50]);L.find(a=>a.id==='contests1').desc='Take part in your first rated contest';
   tier('peak','📈',g=>({1200:'Pupil',1400:'Specialist',1600:'Expert',1900:'Candidate Master',2100:'Master'})[g],'Reach # rating',peak,[1200,1400,1600,1900,2100]);
   tier('ups','🔁','Upsolver #','Upsolve # contest problems',ups,[5,25,100]);
   tier('tags','🧭','Explorer #','Solve problems in # different tags',tg,[10,20,30]);
