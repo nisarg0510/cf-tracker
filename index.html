@@ -126,7 +126,7 @@ footer{color:var(--mut);font-size:13px;text-align:center;margin-top:30px}footer 
   <div class="card"><h2>Upcoming contests</h2><div id="upc"><div class="msg">Loading…</div></div></div>
   <div class="card">
     <h2>Virtual contests you haven't tried</h2>
-    <div class="filters"><select id="vtype"><option value="div3">Div. 3</option><option value="div4">Div. 4</option><option value="div2">Div. 2</option><option value="div12">Div. 1 + 2</option><option value="div1">Div. 1</option><option value="edu">Educational</option><option value="global">Global rounds</option><option value="all">All rounds</option></select><input id="vq" type="search" placeholder="Search contest name, e.g. Div. 3 or 2025"></div>
+    <div class="filters"><select id="vtype"><option value="div3">Div. 3</option><option value="div4">Div. 4</option><option value="div2">Div. 2</option><option value="div12">Div. 1 + 2</option><option value="div1">Div. 1</option><option value="edu">Educational</option><option value="global">Global rounds</option><option value="all">All rounds</option></select><input id="vq" type="search" placeholder="Search name, e.g. Round 1100 or Edu"></div>
     <div id="virt"><div class="msg">Loading…</div></div>
   </div>
   <div class="card">
@@ -324,7 +324,7 @@ function baseRating(){
 }
 function tagWeight(){
   const w={},why={};
-  for(const [g,x] of Object.entries(A.tags)){if(x.a>=3){w[g]=1+2*(1-x.s/x.a);why[g]=`weak tag: ${g} (${Math.round(x.s/x.a*100)}% solve rate)`}else{w[g]=1.6;why[g]=`little practice: ${g}`}}
+  for(const [g,x] of Object.entries(A.tags)){if(x.a>=3){w[g]=1+2*(1-x.s/x.a);if(x.s/x.a<.8)why[g]=`weak tag: ${g} (${Math.round(x.s/x.a*100)}% solve rate)`}else{w[g]=1.6;why[g]=`little practice: ${g}`}}
   return {w,why};
 }
 function newPicks(){
@@ -351,7 +351,7 @@ function showPicks(keys){
   let done=0;
   $('picks').innerHTML=items.map(a=>{const p=pobj(a),o=A.map.get(a[0]+a[1]),ok=o&&o.ac;if(ok)done++;
     let bt=null,bw=0;for(const g of p.tags){const x=w[g]??1.6;if(x>bw){bw=x;bt=g}}
-    return `<div class="pick ${ok?'done':''}"><span class="ck">${ok?'✓':o?'…':'○'}</span><div><a href="${plink(p)}" target="_blank"><span class="st" style="color:var(--dim)">${esc(a[0]+a[1])}</span> ${esc(p.name)}</a><br>${bt?`<span class="why">${esc(why[bt]||'new tag: '+bt)}</span> `:''}${p.tags.map(g=>`<span class="pill">${esc(g)}</span>`).join('')}</div><span class="num st" style="text-align:right;color:${rankColor(p.rating)}">${p.rating}</span></div>`}).join('')
+    return `<div class="pick ${ok?'done':''}"><span class="ck">${ok?'✓':o?'…':'○'}</span><div><a href="${plink(p)}" target="_blank"><span class="st" style="color:var(--dim)">${esc(a[0]+a[1])}</span> ${esc(p.name)}</a><br>${bt&&why[bt]?`<span class="why">${esc(why[bt])}</span> `:''}${p.tags.map(g=>`<span class="pill">${esc(g)}</span>`).join('')}</div><span class="num st" style="text-align:right;color:${rankColor(p.rating)}">${p.rating}</span></div>`}).join('')
     +`<p style="margin:10px 0 0;color:var(--dim);font-size:13px">${done} of ${items.length} picks solved.</p>`;
 }
 
@@ -371,7 +371,7 @@ function virtual(){
   const q=$('vq').value.trim().toLowerCase();const base={div3:n=>/Div\. ?3/.test(n),div4:n=>/Div\. ?4/.test(n),div2:n=>/Div\. ?2/.test(n)&&!/Educational|Div\. ?1 ?\+ ?2/.test(n),div12:n=>/Div\. ?1 ?\+ ?2/.test(n),div1:n=>/Div\. ?1(?! ?\+)/.test(n),edu:n=>/Educational/.test(n),global:n=>/Global/.test(n),all:()=>true}[t];const test=n=>base(n)&&(!q||n.toLowerCase().includes(q));
   const L=CONTESTS.filter(c=>c.phase==='FINISHED'&&c.type!=='IOI'&&test(c.name)&&!tried.has(c.id)).sort((a,b)=>b.startTimeSeconds-a.startTimeSeconds);
   const total=CONTESTS.filter(c=>c.phase==='FINISHED'&&test(c.name)).length;
-  $('virt').innerHTML=L.length?`<p style="color:var(--dim);font-size:13px;margin:0 0 6px">${L.length} of ${total} not tried yet, newest first.</p><div style="overflow-x:auto"><table><tbody>${L.slice(0,25).map(c=>`<tr><td><a href="https://codeforces.com/contest/${c.id}" target="_blank">${esc(c.name)}</a></td><td style="white-space:nowrap;color:var(--dim)">${esc(new Date(c.startTimeSeconds*1000).toLocaleDateString())}</td><td class="num"><a href="https://codeforces.com/contest/${c.id}/virtual" target="_blank" style="color:var(--ac)">Start virtual →</a></td></tr>`).join('')}</tbody></table></div>`:`<div class="msg">You've tried every one of these. Impressive.</div>`;
+  $('virt').innerHTML=L.length?`<p style="color:var(--dim);font-size:13px;margin:0 0 6px">${L.length} of ${total} not tried yet, newest first.</p><div style="overflow-x:auto"><table><tbody>${L.slice(0,25).map(c=>`<tr><td><a href="https://codeforces.com/contest/${c.id}" target="_blank">${esc(c.name)}</a></td><td style="white-space:nowrap;color:var(--dim)">${esc(new Date(c.startTimeSeconds*1000).toLocaleDateString())}</td><td class="num"><a href="https://codeforces.com/contest/${c.id}/virtual" target="_blank" style="color:var(--ac)">Start virtual →</a></td></tr>`).join('')}</tbody></table></div>`:`<div class="msg">${q?'No contests match that search.':"You've tried every one of these. Impressive."}</div>`;
 }
 function breakdown(){
   const by=new Map();
