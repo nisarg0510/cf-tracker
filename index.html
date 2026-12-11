@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CF tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1d2021;--bg2:#282828;--bg3:#32302f;--line:#3c3836;--ink:#ebdbb2;--dim:#a89984;--mut:#7c6f64;
+--ac:#fabd2f;--grn:#b8bb26;--red:#fb4934;--aq:#8ec07c;--blu:#83a598;--org:#fe8019}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+a{color:var(--ink);text-decoration:none}a:hover{color:var(--ac)}
+.wrap{max-width:1180px;margin:auto;padding:24px max(4vw,14px) 60px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:22px}
+h1{font:600 22px 'JetBrains Mono',monospace;margin:0}h1 span{color:var(--ac)}
+h2{font-size:15px;font-weight:600;margin:0 0 12px;color:var(--dim)}
+form{display:flex;gap:8px}
+input,select,button,textarea{font:inherit;font-size:15px;background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+button{cursor:pointer;background:var(--bg3)}button.pri{background:var(--ac);color:#1d2021;border-color:var(--ac);font-weight:600}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.stat b{display:block;font:600 26px 'JetBrains Mono',monospace}.stat small{color:var(--dim)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.heat{overflow-x:auto}.heat svg{display:block}
+.fig{position:relative;height:240px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.row{display:grid;grid-template-columns:56px minmax(0,1fr) 40px;gap:8px;align-items:center;font:13px 'JetBrains Mono',monospace;margin:3px 0}
+.bar{height:14px;border-radius:3px;background:var(--grn)}.row .n{text-align:right;color:var(--dim)}
+.tags{display:grid;grid-template-columns:minmax(0,1fr) 50px 60px;gap:4px 10px;font-size:13px;max-height:330px;overflow:auto}
+.tags .h{color:var(--mut);font-size:12px}.tags .r{text-align:right;font-family:'JetBrains Mono',monospace}
+.bad{color:var(--red)}.ok{color:var(--grn)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.filters input{flex:1 1 180px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--mut);font-weight:400;font-size:12px;padding:6px}
+td{padding:7px 6px;border-top:1px solid var(--line);vertical-align:top}
+td.num{font-family:'JetBrains Mono',monospace;text-align:right;white-space:nowrap}
+.pill{display:inline-block;font-size:11px;padding:1px 6px;border-radius:9px;background:var(--bg3);color:var(--dim);margin:2px 3px 0 0}
+.st{font:600 12px 'JetBrains Mono',monospace}
+.star{background:none;border:0;font-size:18px;padding:2px 6px;color:var(--mut)}.star.on{color:var(--ac)}
+.note{width:100%;min-height:34px;font-size:13px;padding:5px 8px;resize:vertical}
+.msg{color:var(--dim);padding:30px 0;text-align:center}.err{color:var(--red)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.tabs button.on{border-color:var(--ac);color:var(--ac)}
+.tip{position:fixed;pointer-events:none;background:#000;color:var(--ink);font-size:12px;padding:4px 8px;border-radius:4px;display:none;z-index:9}
+@media(max-width:600px){th.hide,td.hide{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>cf<span>.</span>tracker <span id="who" style="color:var(--dim);font-size:15px"></span></h1>
+  <form id="hf"><input id="handle" placeholder="Codeforces handle" autocomplete="off" required><button class="pri">Load</button><button type="button" id="refresh" title="Refresh">↻</button></form>
+</header>
+<div id="status" class="msg">Enter your Codeforces handle to start.</div>
+<main id="app" hidden>
+  <div class="stats" id="stats"></div>
+  <div class="card"><h2>Solved per day, last 12 months</h2><div class="heat" id="heat"></div></div>
+  <div class="card"><h2>Rating</h2><div class="fig"><svg id="rg"></svg></div></div>
+  <div class="grid2">
+    <div class="card"><h2>Solved by problem rating</h2><div id="byr"></div></div>
+    <div class="card"><h2>Tags (weakest first: lowest solve rate)</h2><div class="tags" id="tags"></div></div>
+  </div>
+  <div class="card">
+    <div class="tabs" id="tabs">
+      <button data-v="upsolve" class="on">Upsolve</button><button data-v="revisit">Revisit ★</button><button data-v="solved">Solved</button><button data-v="all">All attempted</button>
+    </div>
+    <div class="filters">
+      <input id="q" placeholder="Search name, id or tag">
+      <select id="rmin"></select><select id="rmax"></select>
+    </div>
+    <div style="overflow-x:auto"><table><thead><tr><th>Problem</th><th class="num">Rating</th><th>Status</th><th>★</th><th class="hide">Notes</th></tr></thead><tbody id="tb"></tbody></table></div>
+    <div id="more" class="msg" style="padding:10px"></div>
+  </div>
+</main>
+</div>
+<div class="tip" id="tip"></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const dayKey=t=>{const d=new Date(t*1000);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const rankColor=r=>r==null?'var(--dim)':r<1200?'#a89984':r<1400?'#b8bb26':r<1600?'#8ec07c':r<1900?'#83a598':r<2100?'#d3869b':r<2400?'#fe8019':'#fb4934';
+let marks=LS.get('cft.marks',{}); // key -> {star:bool, note:str}
+let P=[],view='upsolve',shown=60;
+
+async function api(m,q){
+  const r=await fetch('https://codeforces.com/api/'+m+'?'+q);
+  const j=await r.json();
+  if(j.status!=='OK')throw new Error(j.comment||'Codeforces API error');
+  return j.result;
+}
+async function load(h,force){
+  const cache=LS.get('cft.data',null);
+  if(!force&&cache&&cache.handle.toLowerCase()===h.toLowerCase()){render(cache);}
+  $('status').hidden=false;$('status').className='msg';$('status').textContent='Loading '+h+'…';
+  try{
+    const e=encodeURIComponent(h);
+    const [info,subs,rating]=await Promise.all([api('user.info','handles='+e),api('user.status','handle='+e),api('user.rating','handle='+e).catch(()=>[])]);
+    const data={handle:info[0].handle,info:info[0],subs:subs.map(s=>({t:s.creationTimeSeconds,v:s.verdict,pt:s.author&&s.author.participantType,p:s.problem})),rating,at:Date.now()};
+    LS.set('cft.handle',data.handle);LS.set('cft.data',data);render(data);
+  }catch(err){
+    $('status').hidden=false;$('status').className='msg err';
+    $('status').textContent='Could not load: '+err.message+(cache?' (showing saved data)':'');
+  }
+}
+function pkey(p){return p.contestId?p.contestId+p.index:(p.problemsetName||'x')+'-'+p.index}
+function plink(p){if(!p.contestId)return 'https://codeforces.com/problemset';return p.contestId>=100000?`https://codeforces.com/gym/${p.contestId}/problem/${p.index}`:`https://codeforces.com/problemset/problem/${p.contestId}/${p.index}`}
+
+function render(d){
+  $('status').hidden=true;$('app').hidden=false;$('handle').value=d.handle;
+  const r=d.info.rating;
+  $('who').innerHTML=`<a href="https://codeforces.com/profile/${encodeURIComponent(d.handle)}" target="_blank" style="color:${rankColor(r)}">${esc(d.handle)}</a> · updated ${new Date(d.at).toLocaleString()}`;
+  // build problems
+  const map=new Map();
+  for(const s of [...d.subs].sort((a,b)=>a.t-b.t)){
+    const k=pkey(s.p);let o=map.get(k);
+    if(!o){o={k,p:s.p,tries:0,wa:0,ac:null,first:s.t,last:s.t,contest:false};map.set(k,o)}
+    o.last=s.t;if(s.pt&&s.pt!=='PRACTICE')o.contest=true;
+    if(o.ac==null){o.tries++;if(s.v==='OK')o.ac=s.t;else if(s.v!=='COMPILATION_ERROR'&&s.v!=='SKIPPED'&&s.v!=='TESTING')o.wa++;}
+  }
+  P=[...map.values()];
+  const solved=P.filter(o=>o.ac);
+  // days
+  const days={};for(const o of solved){const k=dayKey(o.ac);days[k]=(days[k]||0)+1}
+  const today=new Date();today.setHours(12,0,0,0);
+  const dk=dt=>dayKey(dt.getTime()/1000);
+  let streak=0,c=new Date(today);if(!days[dk(c)])c.setDate(c.getDate()-1);
+  while(days[dk(c)]){streak++;c.setDate(c.getDate()-1)}
+  let best=0,run=0,prev=null;for(const k of Object.keys(days).sort()){const t=new Date(k+'T12:00');run=prev&&Math.round((t-prev)/864e5)===1?run+1:1;best=Math.max(best,run);prev=t}
+  const wk=new Date(today);wk.setDate(wk.getDate()-6);wk.setHours(0,0,0,0);const week=solved.filter(o=>o.ac*1000>=wk.getTime()).length;
+  const ups=P.filter(o=>!o.ac&&o.contest);
+  const stat=(v,l,col)=>`<div class="stat"><b style="color:${col||'var(--ink)'}">${esc(v)}</b><small>${l}</small></div>`;
+  $('stats').innerHTML=stat(r??'unrated','rating'+(d.info.maxRating?' · max '+d.info.maxRating:''),rankColor(r))+stat(solved.length,'problems solved','var(--grn)')
+    +stat(days[dk(today)]||0,'solved today')+stat(week,'last 7 days')+stat(streak+'d','streak · best '+best+'d','var(--ac)')+stat(ups.length,'to upsolve','var(--org)');
+  heat(days,today);ratingGraph(d.rating);byRating(solved);tags();
+  const rs=[...new Set(P.map(o=>o.p.rating).filter(Boolean))].sort((a,b)=>a-b);
+  const opts=(sel,lab)=>`<option value="">${lab}</option>`+rs.map(x=>`<option ${x==sel?'selected':''}>${x}</option>`).join('');
+  const a=$('rmin').value,b=$('rmax').value;$('rmin').innerHTML=opts(a,'min rating');$('rmax').innerHTML=opts(b,'max rating');
+  table();
+}
+function heat(days,today){
+  const cs=13,gap=3,start=new Date(today);start.setDate(start.getDate()-364-start.getDay());
+  let cells='',months='',lastM=-1,col=0;
+  for(let d=new Date(start);d<=today;d.setDate(d.getDate()+1)){
+    const row=d.getDay();if(row===0&&d>start)col++;
+    const n=days[dayKey(d.getTime()/1000)]||0;
+    const f=n===0?'#32302f':n===1?'#5a6b1f':n<=3?'#8a9a1e':n<=5?'#b8bb26':'#d5e05a';
+    cells+=`<rect x="${col*(cs+gap)+28}" y="${row*(cs+gap)+16}" width="${cs}" height="${cs}" rx="2" fill="${f}" data-t="${d.toDateString()}: ${n} solved"/>`;
+    if(d.getDate()<=7&&row===0&&d.getMonth()!==lastM){lastM=d.getMonth();months+=`<text x="${col*(cs+gap)+28}" y="10" fill="#7c6f64" font-size="10">${d.toLocaleString('en',{month:'short'})}</text>`}
+  }
+  const lab=['','Mon','','Wed','','Fri',''].map((t,i)=>`<text x="0" y="${i*(cs+gap)+26}" fill="#7c6f64" font-size="10">${t}</text>`).join('');
+  $('heat').innerHTML=`<svg width="${(col+1)*(cs+gap)+30}" height="${7*(cs+gap)+18}">${months}${lab}${cells}</svg>`;
+}
+let rgData=[];
+function ratingGraph(rt){rgData=rt||[];drawRG()}
+function drawRG(){
+  const s=$('rg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  if(!rgData.length){s.innerHTML=`<text x="${W/2}" y="${H/2}" fill="#7c6f64" text-anchor="middle">No rated contests yet</text>`;return}
+  const L=44,R=10,T=10,B=24,xs=rgData.map(c=>c.ratingUpdateTimeSeconds),ys=rgData.map(c=>c.newRating);
+  let y0=Math.min(...ys)-100,y1=Math.max(...ys)+100;const x0=Math.min(...xs),x1=Math.max(...xs)||x0+1;
+  const X=t=>L+(x1===x0?(W-L-R)/2:(t-x0)/(x1-x0)*(W-L-R)),Y=v=>T+(y1-v)/(y1-y0)*(H-T-B);
+  const bands=[[0,1200,'#3a3a3a'],[1200,1400,'#2f3a24'],[1400,1600,'#2a3a33'],[1600,1900,'#27333a'],[1900,2100,'#3a2b36'],[2100,2400,'#3d2e22'],[2400,5000,'#3d2424']];
+  let g=bands.filter(([a,b])=>b>y0&&a<y1).map(([a,b,c])=>`<rect x="${L}" y="${Y(Math.min(b,y1))}" width="${W-L-R}" height="${Y(Math.max(a,y0))-Y(Math.min(b,y1))}" fill="${c}"/>`).join('');
+  const step=(y1-y0)>800?400:200;for(let v=Math.ceil(y0/step)*step;v<=y1;v+=step)g+=`<text x="${L-6}" y="${Y(v)+4}" fill="#7c6f64" font-size="11" text-anchor="end">${v}</text>`;
+  g+=`<polyline fill="none" stroke="#fabd2f" stroke-width="2" points="${rgData.map(c=>X(c.ratingUpdateTimeSeconds)+','+Y(c.newRating)).join(' ')}"/>`;
+  g+=rgData.map(c=>`<circle cx="${X(c.ratingUpdateTimeSeconds)}" cy="${Y(c.newRating)}" r="4" fill="#fabd2f" data-t="${esc(c.contestName)} · rank ${c.rank} · ${c.newRating} (${c.newRating-c.oldRating>=0?'+':''}${c.newRating-c.oldRating})"/>`).join('');
+  if(W>520)g+=`<text x="${L}" y="${H-6}" fill="#7c6f64" font-size="11">${new Date(x0*1000).toLocaleDateString()}</text><text x="${W-R}" y="${H-6}" fill="#7c6f64" font-size="11" text-anchor="end">${new Date(x1*1000).toLocaleDateString()}</text>`;
+  s.innerHTML=g;
+}
+const rgObs=new ResizeObserver(drawRG);rgObs.observe($('rg'));
+function byRating(solved){
+  const m={};for(const o of solved){const r=o.p.rating||0;m[r]=(m[r]||0)+1}
+  const ks=Object.keys(m).map(Number).sort((a,b)=>a-b),mx=Math.max(1,...Object.values(m));
+  $('byr').innerHTML=ks.length?ks.map(k=>`<div class="row"><span style="color:${k?rankColor(k):'var(--mut)'}">${k||'—'}</span><div class="bar" style="width:${m[k]/mx*100}%;background:${k?rankColor(k):'var(--mut)'}"></div><span class="n">${m[k]}</span></div>`).join(''):'<div class="msg">Nothing solved yet</div>';
+}
+function tags(){
+  const t={};for(const o of P)for(const g of o.p.tags||[]){const x=t[g]||(t[g]={a:0,s:0,w:0});x.a++;if(o.ac)x.s++;x.w+=o.wa}
+  const rows=Object.entries(t).map(([g,x])=>({g,...x,rate:x.s/x.a})).sort((a,b)=>a.rate-b.rate||b.a-a.a);
+  $('tags').innerHTML='<span class="h">tag</span><span class="h r">solved</span><span class="h r">rate</span>'+rows.map(x=>`<a href="#" data-tag="${esc(x.g)}">${esc(x.g)}</a><span class="r">${x.s}/${x.a}</span><span class="r ${x.rate<.6?'bad':x.rate>=.85?'ok':''}">${Math.round(x.rate*100)}%</span>`).join('');
+}
+function table(){
+  const q=$('q').value.trim().toLowerCase(),a=+$('rmin').value||0,b=+$('rmax').value||1e9;
+  let L=P.filter(o=>view==='all'||(view==='solved'&&o.ac)||(view==='upsolve'&&!o.ac&&o.contest)||(view==='revisit'&&marks[o.k]?.star));
+  L=L.filter(o=>{const r=o.p.rating||0;if((a||b<1e9)&&!r)return false;return r>=a&&r<=b});
+  if(q)L=L.filter(o=>(o.k+' '+o.p.name+' '+(o.p.tags||[]).join(' ')+' '+(marks[o.k]?.note||'')).toLowerCase().includes(q));
+  L.sort(view==='upsolve'?(x,y)=>(x.p.rating||9999)-(y.p.rating||9999):(x,y)=>(y.ac||y.last)-(x.ac||x.last));
+  const empty={upsolve:'Nothing to upsolve. Nice.',revisit:'Star a problem to keep it here.',solved:'No solved problems match.',all:'No problems match.'}[view];
+  $('tb').innerHTML=L.slice(0,shown).map(o=>{const m=marks[o.k]||{};return `<tr>
+    <td><a href="${plink(o.p)}" target="_blank"><span class="st" style="color:var(--dim)">${esc(o.k)}</span> ${esc(o.p.name)}</a><br>${(o.p.tags||[]).map(g=>`<span class="pill">${esc(g)}</span>`).join('')}</td>
+    <td class="num" style="color:${o.p.rating?rankColor(o.p.rating):'var(--mut)'}">${o.p.rating||'—'}</td>
+    <td class="st ${o.ac?'ok':'bad'}" style="white-space:nowrap">${o.ac?'AC':'✗'} <span style="color:var(--mut);font-weight:400">${o.tries} ${o.tries>1?'tries':'try'}</span><br><span style="color:var(--mut);font-weight:400">${new Date((o.ac||o.last)*1000).toLocaleDateString()}</span></td>
+    <td><button class="star ${m.star?'on':''}" data-k="${esc(o.k)}" aria-label="Revisit">★</button></td>
+    <td class="hide" style="width:34%"><textarea class="note" data-k="${esc(o.k)}" placeholder="idea, mistake, trick…">${esc(m.note||'')}</textarea></td></tr>`}).join('')||`<tr><td colspan="5" class="msg">${empty}</td></tr>`;
+  $('more').innerHTML=L.length>shown?`<button id="mb">Show more (${L.length-shown} left)</button>`:'';
+}
+function setMark(k,f){const m=marks[k]||{};f(m);if(!m.star&&!m.note)delete marks[k];else marks[k]=m;LS.set('cft.marks',marks)}
+
+$('hf').addEventListener('submit',e=>{e.preventDefault();shown=60;load($('handle').value.trim(),true)});
+$('refresh').addEventListener('click',()=>{const h=$('handle').value.trim()||LS.get('cft.handle','');if(h)load(h,true)});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;shown=60;for(const x of $('tabs').children)x.classList.toggle('on',x===b);table()});
+for(const id of ['q','rmin','rmax'])$(id).addEventListener('input',()=>{shown=60;table()});
+$('tb').addEventListener('click',e=>{const b=e.target.closest('.star');if(!b)return;setMark(b.dataset.k,m=>m.star=!m.star);b.classList.toggle('on');if(view==='revisit')table()});
+$('tb').addEventListener('input',e=>{if(e.target.classList.contains('note'))setMark(e.target.dataset.k,m=>m.note=e.target.value)});
+$('more').addEventListener('click',e=>{if(e.target.id==='mb'){shown+=60;table()}});
+$('tags').addEventListener('click',e=>{const a=e.target.closest('[data-tag]');if(!a)return;e.preventDefault();$('q').value=a.dataset.tag;view='all';for(const x of $('tabs').children)x.classList.toggle('on',x.dataset.v==='all');table();$('tabs').scrollIntoView({behavior:'smooth'})});
+const tip=$('tip');
+document.addEventListener('mousemove',e=>{const t=e.target.closest&&e.target.closest('[data-t]');if(t){tip.textContent=t.dataset.t;tip.style.display='block';tip.style.left=Math.min(e.clientX+12,innerWidth-260)+'px';tip.style.top=e.clientY+14+'px'}else tip.style.display='none'});
+
+const h0=LS.get('cft.handle','');
+if(h0){$('handle').value=h0;load(h0,false)}
+}
+</script>
+</body>
+</html>
