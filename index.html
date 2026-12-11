@@ -71,6 +71,8 @@ td.num,th.num{font-family:'JetBrains Mono',monospace;text-align:right;white-spac
 @keyframes shim{to{background-position:200% center}}
 .owner-name{background:linear-gradient(90deg,#fabd2f,#fff3c4,#fe8019,#fabd2f);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:shim 3s linear infinite;font-weight:600}
 .badge{display:inline-block;font:600 11px Inter,sans-serif;padding:2px 8px;border-radius:9px;background:#cc241d;color:#fff;margin-left:6px;vertical-align:2px;box-shadow:0 0 10px #fb493488}
+@keyframes godglow{50%{box-shadow:0 0 18px #ffd700cc,0 0 4px #fff}}
+.badge.god{background:linear-gradient(135deg,#000,#3a2a00);color:#ffd700;border:1px solid #ffd700;letter-spacing:.08em;box-shadow:0 0 10px #ffd70088;animation:godglow 2s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.owner-name{animation:none}}
 section:not([hidden]){animation:fade .35s ease}
 @keyframes fade{from{opacity:0;transform:translateY(8px)}}
@@ -209,7 +211,9 @@ const rankColor=r=>r==null?'var(--dim)':r<1200?'#a89984':r<1400?'#b8bb26':r<1600
 const fmtDur=s=>{s=Math.max(0,Math.floor(s));const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=s%60;return d?`${d}d ${h}h ${m}m`:h?`${h}h ${m}m ${x}s`:`${m}m ${x}s`};
 const OWNERS=["nisargthefeared"];
 const isOwner=h=>OWNERS.includes(String(h).toLowerCase());
-const badge=h=>isOwner(h)?'<span class="badge" title="Made CF Tracker">★ creator</span>':'';
+const SPECIAL={tourist:{cls:'god',txt:'👑 GOD',title:'The legend himself'}};
+const special=h=>SPECIAL[String(h).toLowerCase()];
+const badge=h=>(isOwner(h)?'<span class="badge" title="Made CF Tracker">★ creator</span>':'')+(special(h)?`<span class="badge ${special(h).cls}" title="${special(h).title}">${special(h).txt}</span>`:'');
 const nameCls=h=>isOwner(h)?' class="owner-name"':'';
 const LIVE=new Set(['CONTESTANT','OUT_OF_COMPETITION','VIRTUAL']);
 
@@ -557,6 +561,7 @@ async function drawCard(){
   x.font='600 26px "JetBrains Mono",monospace';x.fillStyle='#a89984';x.fillText('cf.tracker',60,70);
   x.font='700 72px Inter,sans-serif';x.fillStyle=acc;x.fillText(D.handle,60,160);
   let hx=60+x.measureText(D.handle).width+20;
+  const sp=special(D.handle);if(sp){x.font='700 22px Inter,sans-serif';const bw=x.measureText(sp.txt).width+28;x.fillStyle='#000';x.strokeStyle='#ffd700';x.lineWidth=2;x.beginPath();x.roundRect(hx,118,bw,38,19);x.fill();x.stroke();x.fillStyle='#ffd700';x.fillText(sp.txt,hx+14,145);hx+=bw+10}
   if(isOwner(D.handle)){x.font='600 22px Inter,sans-serif';const bw=x.measureText('★ creator').width+28;x.fillStyle='#cc241d';x.beginPath();x.roundRect(hx,118,bw,38,19);x.fill();x.fillStyle='#fff';x.fillText('★ creator',hx+14,145)}
   x.font='400 28px Inter,sans-serif';x.fillStyle='#ebdbb2';
   x.fillText((D.info.rank?D.info.rank[0].toUpperCase()+D.info.rank.slice(1):'Unrated')+(D.info.rating?' · '+D.info.rating:'')+(D.info.maxRating?'  (max '+D.info.maxRating+')':''),60,210);
