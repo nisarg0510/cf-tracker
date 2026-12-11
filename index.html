@@ -65,9 +65,13 @@ td.num,th.num{font-family:'JetBrains Mono',monospace;text-align:right;white-spac
 .chip.live{background:#4a5a1a;color:#e0e8a0}.chip.up{background:#2d4a3c;color:#b8e0c8}.chip.owe{background:#5a2420;color:#ffb0a0}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--dim);margin-bottom:10px}.legend .chip{min-width:0}
 .cd{font-family:'JetBrains Mono',monospace;color:var(--ac);white-space:nowrap}
-.vs{display:grid;grid-template-columns:minmax(0,1fr) 90px 90px;gap:6px 10px;font-size:14px}.vs .r{text-align:right;font-family:'JetBrains Mono',monospace}.vs .h{color:var(--mut);font-size:12px}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,auto) minmax(90px,auto);gap:6px 10px;font-size:14px}.vs .r{text-align:right;font-family:'JetBrains Mono',monospace}.vs .h{color:var(--mut);font-size:12px}
 .win{color:var(--grn)}
 .intro{max-width:640px;margin:20px auto;color:var(--dim)}.intro li{margin:4px 0}
+@keyframes shim{to{background-position:200% center}}
+.owner-name{background:linear-gradient(90deg,#fabd2f,#fff3c4,#fe8019,#fabd2f);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:shim 3s linear infinite;font-weight:600}
+.badge{display:inline-block;font:600 11px Inter,sans-serif;padding:2px 8px;border-radius:9px;background:#fabd2f;color:#1d2021;margin-left:6px;vertical-align:2px;box-shadow:0 0 10px #fabd2f66}
+@media(prefers-reduced-motion:reduce){.owner-name{animation:none}}
 footer{color:var(--mut);font-size:13px;text-align:center;margin-top:30px}footer a{color:var(--dim)}
 @media(max-width:600px){th.hide,td.hide{display:none}.stat b{font-size:22px}}
 </style>
@@ -173,6 +177,10 @@ const dayKey=t=>{const d=new Date(t*1000);return d.getFullYear()+'-'+String(d.ge
 const todayKey=()=>dayKey(Date.now()/1000);
 const rankColor=r=>r==null?'var(--dim)':r<1200?'#a89984':r<1400?'#b8bb26':r<1600?'#8ec07c':r<1900?'#83a598':r<2100?'#d3869b':r<2400?'#fe8019':'#fb4934';
 const fmtDur=s=>{s=Math.max(0,Math.floor(s));const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=s%60;return d?`${d}d ${h}h ${m}m`:h?`${h}h ${m}m ${x}s`:`${m}m ${x}s`};
+const OWNERS=["nisargthefeared"];
+const isOwner=h=>OWNERS.includes(String(h).toLowerCase());
+const badge=h=>isOwner(h)?'<span class="badge" title="Made CF Tracker">★ creator</span>':'';
+const nameCls=h=>isOwner(h)?' class="owner-name"':'';
 const LIVE=new Set(['CONTESTANT','OUT_OF_COMPETITION','VIRTUAL']);
 
 let marks=LS.get('cft.marks',{});
@@ -233,7 +241,7 @@ function render(d){
   D=d;A=analyze(d);
   $('intro').hidden=true;$('app').hidden=false;$('handle').value=d.handle;
   const r=d.info.rating;
-  $('who').innerHTML=`<a href="https://codeforces.com/profile/${encodeURIComponent(d.handle)}" target="_blank" style="color:${rankColor(r)}">${esc(d.handle)}</a> · updated ${esc(new Date(d.at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}))}`;
+  $('who').innerHTML=`<a href="https://codeforces.com/profile/${encodeURIComponent(d.handle)}" target="_blank"${nameCls(d.handle)} style="color:${rankColor(r)}">${esc(d.handle)}</a>${badge(d.handle)} · updated ${esc(new Date(d.at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}))}`;
   const goal=getGoal(),gp=Math.min(100,A.todayN/goal*100);
   const stat=(v,l,col,extra)=>`<div class="stat"><b style="color:${col||'var(--ink)'}">${esc(v)}</b><small>${l}</small>${extra||''}</div>`;
   $('stats').innerHTML=stat(r??'unrated','rating'+(d.info.maxRating?' · max '+d.info.maxRating:''),rankColor(r))
@@ -419,7 +427,7 @@ async function compare(h){
     const f=await fetchUser(h),B=analyze(f),me=D.handle,fr=f.handle;
     const rows=[['Rating',D.info.rating||0,f.info.rating||0],['Max rating',D.info.maxRating||0,f.info.maxRating||0],['Problems solved',A.solved.length,B.solved.length],['Solved last 30 days',A.month,B.month],['Rated contests',D.rating.length,f.rating.length],['Current streak',A.streak,B.streak],['Best streak',A.best,B.best],
       ['Avg rating of solved',avg(A.solved),avg(B.solved)],['Hardest solved',mx(A.solved),mx(B.solved)]];
-    let html=`<div class="vs"><span class="h"></span><span class="h r" style="color:#fabd2f">${esc(me)}</span><span class="h r" style="color:#83a598">${esc(fr)}</span>`+rows.map(([l,a,b])=>`<span>${l}</span><span class="r ${a>b?'win':''}">${a}</span><span class="r ${b>a?'win':''}">${b}</span>`).join('')+'</div>';
+    let html=`<div class="vs"><span class="h"></span><span class="h r" style="color:#fabd2f"><span${nameCls(me)}>${esc(me)}</span>${badge(me)}</span><span class="h r" style="color:#83a598"><span${nameCls(fr)}>${esc(fr)}</span>${badge(fr)}</span>`+rows.map(([l,a,b])=>`<span>${l}</span><span class="r ${a>b?'win':''}">${a}</span><span class="r ${b>a?'win':''}">${b}</span>`).join('')+'</div>';
     const tg=[...new Set([...Object.keys(A.tags),...Object.keys(B.tags)])].map(g=>[g,A.tags[g]?.s||0,B.tags[g]?.s||0]).sort((x,y)=>(y[1]+y[2])-(x[1]+x[2])).slice(0,15);
     html+=`<h2 style="margin-top:20px">Solved by tag (top 15)</h2><div class="vs">`+tg.map(([g,a,b])=>`<span>${esc(g)}</span><span class="r ${a>b?'win':''}">${a}</span><span class="r ${b>a?'win':''}">${b}</span>`).join('')+'</div>';
     $('cmp').innerHTML=html;
