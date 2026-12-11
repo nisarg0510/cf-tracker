@@ -72,6 +72,31 @@ td.num,th.num{font-family:'JetBrains Mono',monospace;text-align:right;white-spac
 .owner-name{background:linear-gradient(90deg,#fabd2f,#fff3c4,#fe8019,#fabd2f);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:shim 3s linear infinite;font-weight:600}
 .badge{display:inline-block;font:600 11px Inter,sans-serif;padding:2px 8px;border-radius:9px;background:#cc241d;color:#fff;margin-left:6px;vertical-align:2px;box-shadow:0 0 10px #fb493488}
 @media(prefers-reduced-motion:reduce){.owner-name{animation:none}}
+section:not([hidden]){animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+.card,.stat{transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.card:hover{border-color:#504945}.stat:hover{transform:translateY(-3px);border-color:var(--ac);box-shadow:0 6px 18px #0006}
+#heat rect{transition:transform .1s}#heat rect:hover{stroke:var(--ink);stroke-width:1.5}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.4s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.pop-in{animation:popin .45s ease backwards}@keyframes popin{from{opacity:0;transform:scale(.6)}}
+.ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.a{display:grid;grid-template-columns:30px minmax(0,1fr);gap:2px 8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--bg3);transition:transform .15s}
+.a:hover{transform:translateY(-2px)}.a .ic{font-size:22px;grid-row:span 2}.a b{font-size:13px}.a small{color:var(--dim);font-size:12px;line-height:1.3}
+.a.lock{opacity:.5}.a.lock .ic{filter:grayscale(1)}.a .prog{grid-column:1/-1;height:4px;margin-top:4px}
+#toasts{position:fixed;right:16px;bottom:16px;display:grid;gap:8px;z-index:30}
+.toast{display:flex;gap:10px;align-items:center;background:var(--bg2);border:1px solid var(--ac);border-radius:10px;padding:10px 14px;box-shadow:0 8px 24px #000a;animation:pop .55s cubic-bezier(.2,1.6,.4,1)}
+.toast .ic{font-size:26px}.toast small{color:var(--dim)}
+@keyframes pop{from{transform:translateY(20px) scale(.7);opacity:0}}
+.live{border-color:var(--red)}.live h2{color:var(--ink);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--red);display:inline-block;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.subs{font:13px 'JetBrains Mono',monospace;display:grid;gap:4px;margin-top:10px}
+.modal{position:fixed;inset:0;background:#000b;display:grid;place-items:center;z-index:40;padding:16px}
+.modal>div{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:16px;max-width:760px;width:100%;animation:popin .25s ease}
+.modal canvas{width:100%;height:auto;border-radius:8px;display:block;margin-bottom:12px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}.draw{stroke-dashoffset:0}}
 footer{color:var(--mut);font-size:13px;text-align:center;margin-top:30px}footer a{color:var(--dim)}
 @media(max-width:600px){th.hide,td.hide{display:none}.stat b{font-size:22px}}
 </style>
@@ -80,7 +105,7 @@ footer{color:var(--mut);font-size:13px;text-align:center;margin-top:30px}footer 
 <div class="wrap">
 <header>
   <h1>cf<span>.</span>tracker <span id="who" style="color:var(--dim);font-size:14px"></span></h1>
-  <form id="hf"><input id="handle" placeholder="Codeforces handle" autocomplete="off" required><button class="pri">Load</button><button type="button" id="refresh" title="Refresh" aria-label="Refresh">↻</button></form>
+  <form id="hf"><input id="handle" placeholder="Codeforces handle" autocomplete="off" required><button class="pri">Load</button><button type="button" id="refresh" title="Refresh" aria-label="Refresh">↻</button><button type="button" id="share" hidden>Share</button></form>
 </header>
 <div id="status" class="msg" hidden></div>
 <div id="intro" class="intro">
@@ -98,7 +123,9 @@ footer{color:var(--mut);font-size:13px;text-align:center;margin-top:30px}footer 
 <nav id="nav"><a href="#overview">Overview</a><a href="#practice">Practice</a><a href="#contests">Contests</a><a href="#problems">Problems</a><a href="#compare">Compare</a></nav>
 
 <section id="v-overview">
+  <div id="live"></div>
   <div class="stats" id="stats"></div>
+  <div class="card"><h2 id="achh">Achievements</h2><div class="ach" id="ach"></div></div>
   <div class="card"><h2>Solved per day, last 12 months</h2><div class="heat" id="heat"></div></div>
   <div class="card"><h2>Rating</h2><div class="fig"><svg id="rg"></svg></div></div>
   <div class="grid2">
@@ -167,6 +194,8 @@ footer{color:var(--mut);font-size:13px;text-align:center;margin-top:30px}footer 
 <footer>Uses the public <a href="https://codeforces.com/apiHelp" target="_blank">Codeforces API</a>. Your stars, notes and goal stay in your browser. · <a href="https://github.com/nisarg0510/cf-tracker" target="_blank">Source on GitHub</a></footer>
 </div>
 <div class="tip" id="tip"></div>
+<div id="toasts"></div>
+<div class="modal" id="modal" hidden><div><canvas id="card" width="1200" height="630"></canvas><div class="btns"><a class="pri" id="dl" download="cf-stats.png" style="padding:8px 14px;border-radius:6px;background:var(--ac);color:#1d2021;font-weight:600">Download image</a><button id="cpimg">Copy image</button><button id="cplink">Copy profile link</button><span id="cpmsg" style="color:var(--dim);align-self:center"></span><button id="mclose" style="margin-left:auto">Close</button></div></div></div>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -205,8 +234,8 @@ async function fetchUser(h){
   const e=encodeURIComponent(h);
   const info=await api('user.info','handles='+e),subs=await api('user.status','handle='+e),rating=await api('user.rating','handle='+e).catch(()=>[]);
   const probs={},S=[];
-  for(const s of subs){const k=pkey(s.problem);if(!probs[k]){const p=s.problem;probs[k]={contestId:p.contestId,index:p.index,name:p.name,rating:p.rating,tags:p.tags,problemsetName:p.problemsetName}}S.push([s.creationTimeSeconds,s.verdict,s.author&&s.author.participantType,k])}
-  return {v:2,handle:info[0].handle,info:info[0],probs,subs:S,rating:rating.map(c=>({id:c.contestId,n:c.contestName,rank:c.rank,o:c.oldRating,r:c.newRating,t:c.ratingUpdateTimeSeconds})),at:Date.now()};
+  for(const s of subs){const k=pkey(s.problem);if(!probs[k]){const p=s.problem;probs[k]={contestId:p.contestId,index:p.index,name:p.name,rating:p.rating,tags:p.tags,problemsetName:p.problemsetName}}S.push([s.creationTimeSeconds,s.verdict,s.author&&s.author.participantType,k,s.id])}
+  return {v:3,handle:info[0].handle,info:info[0],probs,subs:S,rating:rating.map(c=>({id:c.contestId,n:c.contestName,rank:c.rank,o:c.oldRating,r:c.newRating,t:c.ratingUpdateTimeSeconds})),at:Date.now()};
 }
 function analyze(d){
   const map=new Map();
@@ -227,7 +256,7 @@ function analyze(d){
 
 async function load(h,force){
   const cache=LS.get('cft.data',null);
-  if(!force&&cache&&cache.v===2&&cache.handle.toLowerCase()===h.toLowerCase())render(cache);
+  if(!force&&cache&&cache.v===3&&cache.handle.toLowerCase()===h.toLowerCase())render(cache);
   setStatus('Loading '+h+'…');
   try{
     const d=await fetchUser(h);
@@ -237,21 +266,23 @@ async function load(h,force){
 }
 function setStatus(t,err){const s=$('status');s.hidden=!t;s.textContent=t;s.className='msg'+(err?' err':'')}
 
-function render(d){
+function render(d,quiet){
   D=d;A=analyze(d);
+  const acc=d.info.rating?rankColor(d.info.rating):'#fabd2f';document.documentElement.style.setProperty('--ac',acc);$('share').hidden=false;
   $('intro').hidden=true;$('app').hidden=false;$('handle').value=d.handle;
   const r=d.info.rating;
   $('who').innerHTML=`<a href="https://codeforces.com/profile/${encodeURIComponent(d.handle)}" target="_blank"${nameCls(d.handle)} style="color:${rankColor(r)}">${esc(d.handle)}</a>${badge(d.handle)} · updated ${esc(new Date(d.at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}))}`;
   const goal=getGoal(),gp=Math.min(100,A.todayN/goal*100);
   const stat=(v,l,col,extra)=>`<div class="stat"><b style="color:${col||'var(--ink)'}">${esc(v)}</b><small>${l}</small>${extra||''}</div>`;
-  $('stats').innerHTML=stat(r??'unrated','rating'+(d.info.maxRating?' · max '+d.info.maxRating:''),rankColor(r))
+  $('stats').innerHTML=stat(r??'unrated',esc(d.info.rank||'rating')+(d.info.maxRating?' · max '+d.info.maxRating:''),rankColor(r))
     +stat(A.solved.length,'problems solved','var(--grn)')
     +stat(A.todayN+'/'+goal,'daily goal'+(A.todayN>=goal?' · done!':''),A.todayN>=goal?'var(--grn)':'var(--ink)',`<div class="prog"><i style="width:${gp}%"></i></div>`)
     +stat(A.week,'last 7 days · '+A.month+' in 30')
     +stat(A.streak+'d','streak · best '+A.best+'d','var(--ac)')
     +stat(A.ups.length,'to upsolve','var(--org)')
     +`<div class="stat" id="nextc"><b class="cd" style="font-size:18px">…</b><small>next contest</small></div>`;
-  heat(A.days,A.today);rgSeries=[{data:d.rating,col:'#fabd2f'}];drawRG();byRating(A.solved);tagTable();
+  if(!quiet){for(const b of document.querySelectorAll('#stats .stat b'))countUp(b);$('rg').dataset.anim=1}
+  achievements(quiet);heat(A.days,A.today);rgSeries=[{data:d.rating,col:acc}];drawRG();byRating(A.solved);tagTable();
   const rs=[...new Set(A.P.map(o=>o.p.rating).filter(Boolean))].sort((a,b)=>a-b);
   const opts=(sel,lab)=>`<option value="">${lab}</option>`+rs.map(x=>`<option ${x==sel?'selected':''}>${x}</option>`).join('');
   const a=$('rmin').value,b=$('rmax').value;$('rmin').innerHTML=opts(a,'min rating');$('rmax').innerHTML=opts(b,'max rating');
@@ -259,7 +290,7 @@ function render(d){
   const tg=Object.keys(A.tags).sort();const ps=$('ptag').value;
   $('ptag').innerHTML='<option value="">Weak tags first</option>'+tg.map(t=>`<option ${t===ps?'selected':''}>${esc(t)}</option>`).join('');
   ensurePset().then(()=>{practice();breakdown()}).catch(e=>{$('picks').innerHTML=`<div class="msg err">${esc(e.message)}</div>`});
-  ensureContests().then(()=>{contests();breakdown()}).catch(e=>{$('upc').innerHTML=$('virt').innerHTML=`<div class="msg err">${esc(e.message)}</div>`});
+  ensureContests().then(()=>{contests();breakdown();if(!quiet)liveTick()}).catch(e=>{$('upc').innerHTML=$('virt').innerHTML=`<div class="msg err">${esc(e.message)}</div>`});
   breakdown();
 }
 
@@ -289,10 +320,10 @@ function drawRatings(s,series){
   let g=bands.filter(([a,b])=>b>y0&&a<y1).map(([a,b,c])=>`<rect x="${L}" y="${Y(Math.min(b,y1))}" width="${W-L-R}" height="${Y(Math.max(a,y0))-Y(Math.min(b,y1))}" fill="${c}"/>`).join('');
   const step=(y1-y0)>800?400:200;for(let v=Math.ceil(y0/step)*step;v<=y1;v+=step)g+=`<text x="${L-6}" y="${Y(v)+4}" fill="#7c6f64" font-size="11" text-anchor="end">${v}</text>`;
   for(const se of series){if(!se.data.length)continue;
-    g+=`<polyline fill="none" stroke="${se.col}" stroke-width="2" points="${se.data.map(c=>X(c.t)+','+Y(c.r)).join(' ')}"/>`;
+    g+=`<polyline ${s.dataset.anim?'class="draw" pathLength="1"':''} fill="none" stroke="${se.col}" stroke-width="2" points="${se.data.map(c=>X(c.t)+','+Y(c.r)).join(' ')}"/>`;
     if(se.data.length<=300)g+=se.data.map(c=>`<circle cx="${X(c.t)}" cy="${Y(c.r)}" r="3.5" fill="${se.col}" data-t="${esc((se.name?se.name+' · ':'')+c.n)} · rank ${c.rank} · ${c.r} (${c.r-c.o>=0?'+':''}${c.r-c.o})"/>`).join('')}
   if(W>520)g+=`<text x="${L}" y="${H-6}" fill="#7c6f64" font-size="11">${new Date(x0*1000).toLocaleDateString()}</text><text x="${W-R}" y="${H-6}" fill="#7c6f64" font-size="11" text-anchor="end">${new Date(x1*1000).toLocaleDateString()}</text>`;
-  s.innerHTML=g;
+  s.innerHTML=g;delete s.dataset.anim;
 }
 const drawRG=()=>drawRatings($('rg'),rgSeries),drawRG2=()=>drawRatings($('rg2'),rgSeries2);
 const rgObs=new ResizeObserver(drawRG);rgObs.observe($('rg'));
@@ -371,7 +402,7 @@ function contests(){
   const nx=up[0];$('nextc')&&($('nextc').innerHTML=nx?`<b class="cd" style="font-size:18px" data-start="${nx.startTimeSeconds}"></b><small><a href="https://codeforces.com/contests/${nx.id}" target="_blank">${esc(nx.name)}</a></small>`:'<b style="font-size:18px">—</b><small>no contest scheduled</small>');
   tick();virtual();
 }
-function tick(){const now=Date.now()/1000;for(const e of document.querySelectorAll('[data-start]')){const s=+e.dataset.start-now;e.textContent=s>0?fmtDur(s):'started'}}
+function tick(){const now=Date.now()/1000;for(const e of document.querySelectorAll('[data-start]')){const s=+e.dataset.start-now;e.textContent=s>0?fmtDur(s):'started'}for(const e of document.querySelectorAll('[data-end]')){const s=+e.dataset.end-now;e.textContent=s>0?fmtDur(s)+' left':'ended'}}
 const tickTimer=setInterval(tick,1000);
 function virtual(){
   if(!CONTESTS||!A)return;
@@ -431,7 +462,7 @@ async function compare(h){
     const tg=[...new Set([...Object.keys(A.tags),...Object.keys(B.tags)])].map(g=>[g,A.tags[g]?.s||0,B.tags[g]?.s||0]).sort((x,y)=>(y[1]+y[2])-(x[1]+x[2])).slice(0,15);
     html+=`<h2 style="margin-top:20px">Solved by tag (top 15)</h2><div class="vs">`+tg.map(([g,a,b])=>`<span>${esc(g)}</span><span class="r ${a>b?'win':''}">${a}</span><span class="r ${b>a?'win':''}">${b}</span>`).join('')+'</div>';
     $('cmp').innerHTML=html;
-    rgSeries2=[{data:D.rating,col:'#fabd2f',name:me},{data:f.rating,col:'#83a598',name:fr}];$('cmpg').hidden=false;drawRG2();
+    $('rg2').dataset.anim=1;rgSeries2=[{data:D.rating,col:getComputedStyle(document.documentElement).getPropertyValue('--ac').trim()||'#fabd2f',name:me},{data:f.rating,col:'#83a598',name:fr}];$('cmpg').hidden=false;drawRG2();
     const lim=baseRating()+300;
     const theirs=B.solved.filter(o=>o.p.rating&&o.p.rating<=lim&&!A.map.get(o.k)?.ac).sort((x,y)=>x.p.rating-y.p.rating).slice(0,30);
     $('cmpl').hidden=false;
@@ -440,6 +471,106 @@ async function compare(h){
 }
 const avg=s=>{const r=s.map(o=>o.p.rating).filter(Boolean);return r.length?Math.round(r.reduce((a,b)=>a+b,0)/r.length):0};
 const mx=s=>Math.max(0,...s.map(o=>o.p.rating||0));
+
+/* ---------- animations ---------- */
+function countUp(el){
+  const m=el.textContent.match(/^(\d+)(.*)$/);if(!m||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const n=+m[1],rest=m[2],t0=performance.now(),dur=900;if(!n)return;
+  const step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-(1-k)**3;el.textContent=Math.round(n*e)+rest;if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step);
+}
+
+/* ---------- achievements ---------- */
+function achList(){
+  const L=[],sv=A.solved.length,mxr=mx(A.solved),ups=A.solved.filter(o=>o.contest&&!o.liveAc).length,tg=Object.values(A.tags).filter(x=>x.s>0).length,rc=D.rating.length,peak=D.info.maxRating||0;
+  const tier=(id,ic,name,desc,val,goals)=>goals.forEach(g=>L.push({id:id+g,tier:id,ic,name:typeof name==='function'?name(g):name.replace('#',g),desc:desc.replace('#',g),val,goal:g}));
+  tier('solved','✅',g=>g===1?'First AC':g+' solved','Solve # problems',sv,[1,10,50,100,250,500,1000]);
+  tier('streak','🔥','#-day streak','Solve something # days in a row',A.best,[3,7,14,30,100]);
+  tier('hard','⛰️','Beat #','Solve a #-rated problem',mxr,[1000,1200,1400,1600,1900,2100,2400]);
+  tier('contests','🏁',g=>g===1?'First contest':g+' contests','Take part in # rated contests',rc,[1,5,10,25,50]);
+  tier('peak','📈',g=>({1200:'Pupil',1400:'Specialist',1600:'Expert',1900:'Candidate Master',2100:'Master'})[g],'Reach # rating',peak,[1200,1400,1600,1900,2100]);
+  tier('ups','🔁','Upsolver #','Upsolve # contest problems',ups,[5,25,100]);
+  tier('tags','🧭','Explorer #','Solve problems in # different tags',tg,[10,20,30]);
+  L.push({id:'goal-'+todayKey(),tier:'goal',ic:'🎯',name:'Goal crusher',desc:'Hit your daily goal today',val:A.todayN,goal:getGoal()});
+  for(const a of L)a.done=a.val>=a.goal;return L;
+}
+function achievements(quiet){
+  const L=achList(),key='cft.ach.'+D.handle.toLowerCase(),seen=LS.get(key,null);
+  const show=[],firstLocked={};
+  for(const a of L){if(a.done)show.push(a);else if(!firstLocked[a.tier]){firstLocked[a.tier]=1;show.push(a)}}
+  show.sort((x,y)=>(y.done-x.done));
+  const got=L.filter(a=>a.done);
+  $('achh').textContent=`Achievements · ${got.length} unlocked`;
+  $('ach').innerHTML=show.map((a,i)=>`<div class="a ${a.done?'':'lock'} ${quiet?'':'pop-in'}" style="animation-delay:${Math.min(i,20)*35}ms" data-t="${esc(a.desc)}"><span class="ic">${a.ic}</span><b>${esc(a.name)}</b><small>${a.done?esc(a.desc):`${Math.min(a.val,a.goal)} / ${a.goal}`}</small>${a.done?'':`<div class="prog"><i style="width:${Math.min(100,a.val/a.goal*100)}%"></i></div>`}</div>`).join('');
+  const ids=got.map(a=>a.id);
+  if(seen===null){LS.set(key,ids);return}
+  const fresh=got.filter(a=>!seen.includes(a.id));
+  fresh.slice(0,3).forEach((a,i)=>setTimeout(()=>toast(a),600+i*700));
+  if(fresh.length)LS.set(key,[...new Set([...seen,...ids])]);
+}
+function toast(a){
+  const t=document.createElement('div');t.className='toast';
+  t.innerHTML=`<span class="ic">${a.ic}</span><div><small>Achievement unlocked</small><br><b>${esc(a.name)}</b></div>`;
+  $('toasts').appendChild(t);setTimeout(()=>t.remove(),5000);
+}
+
+/* ---------- live contest mode ---------- */
+const VERD={OK:'Accepted',WRONG_ANSWER:'Wrong answer',TIME_LIMIT_EXCEEDED:'Time limit',MEMORY_LIMIT_EXCEEDED:'Memory limit',RUNTIME_ERROR:'Runtime error',COMPILATION_ERROR:'Compilation error',TESTING:'Testing…',IDLENESS_LIMIT_EXCEEDED:'Idleness limit',CHALLENGED:'Hacked',SKIPPED:'Skipped'};
+let liveBusy=false;
+async function liveTick(){
+  if(!D||!CONTESTS||liveBusy||document.hidden)return;
+  const now=Date.now()/1000,running=CONTESTS.filter(c=>c.startTimeSeconds<=now&&now<c.startTimeSeconds+c.durationSeconds);
+  if(!running.length){$('live').innerHTML='';return}
+  liveBusy=true;
+  try{
+    const recent=await api('user.status','handle='+encodeURIComponent(D.handle)+'&from=1&count=50');
+    const ids=new Set(running.map(c=>c.id));
+    const mine=recent.filter(s=>ids.has(s.contestId)&&s.author&&LIVE.has(s.author.participantType));
+    // merge into data
+    const byId=new Map(D.subs.map((x,i)=>[x[4],i]));let changed=false;
+    for(const s of recent){const k=pkey(s.problem);if(!D.probs[k]){const p=s.problem;D.probs[k]={contestId:p.contestId,index:p.index,name:p.name,rating:p.rating,tags:p.tags}}
+      const row=[s.creationTimeSeconds,s.verdict,s.author&&s.author.participantType,k,s.id];
+      if(byId.has(s.id)){const i=byId.get(s.id);if(D.subs[i][1]!==s.verdict){D.subs[i]=row;changed=true}}else{D.subs.push(row);changed=true}}
+    if(changed){D.at=Date.now();LS.set('cft.data',D);render(D,true)}
+    if(!mine.length){$('live').innerHTML='';return}
+    const c=running.find(x=>x.id===mine[0].contestId),st={};
+    for(const s of [...mine].reverse()){const o=st[s.problem.index]||(st[s.problem.index]={ok:false,n:0});if(!o.ok){o.n++;if(s.verdict==='OK')o.ok=true}}
+    const letters=Object.keys(st).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+    $('live').innerHTML=`<div class="card live"><h2><span class="dot"></span> Live: <a href="https://codeforces.com/contest/${c.id}" target="_blank">${esc(c.name)}</a> <span class="cd" data-end="${c.startTimeSeconds+c.durationSeconds}"></span></h2>
+      <div class="chips">${letters.map(l=>`<span class="chip ${st[l].ok?'live':'owe'}" data-t="${esc(l)}: ${st[l].ok?'solved':'not yet'} · ${st[l].n} ${st[l].n>1?'tries':'try'}">${esc(l)}</span>`).join('')}</div>
+      <div class="subs">${mine.slice(0,6).map(s=>`<div><span style="color:var(--mut)">${esc(new Date(s.creationTimeSeconds*1000).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}))}</span> ${esc(s.problem.index)} · <span class="${s.verdict==='OK'?'ok':s.verdict==='TESTING'?'':'bad'}">${esc(VERD[s.verdict]||String(s.verdict||'').replace(/_/g,' ').toLowerCase())}${s.verdict&&s.verdict!=='OK'&&s.verdict!=='TESTING'&&s.verdict!=='COMPILATION_ERROR'?' on test '+(s.passedTestCount+1):''}</span></div>`).join('')}</div>
+      <p style="color:var(--mut);font-size:12px;margin:8px 0 0">Updates every 30 seconds while the contest runs.</p></div>`;
+    tick();
+  }catch{}finally{liveBusy=false}
+}
+const liveTimer=setInterval(liveTick,30000);
+
+/* ---------- share card ---------- */
+async function drawCard(){
+  const cv=$('card'),x=cv.getContext('2d'),W=1200,H=630,acc=D.info.rating?rankColor(D.info.rating):'#fabd2f';
+  try{await document.fonts.ready}catch{}
+  x.fillStyle='#1d2021';x.fillRect(0,0,W,H);
+  const gr=x.createRadialGradient(W,0,50,W,0,700);gr.addColorStop(0,acc+'33');gr.addColorStop(1,'#1d202100');x.fillStyle=gr;x.fillRect(0,0,W,H);
+  x.fillStyle=acc;x.fillRect(0,0,W,8);
+  x.font='600 26px "JetBrains Mono",monospace';x.fillStyle='#a89984';x.fillText('cf.tracker',60,70);
+  x.font='700 72px Inter,sans-serif';x.fillStyle=acc;x.fillText(D.handle,60,160);
+  let hx=60+x.measureText(D.handle).width+20;
+  if(isOwner(D.handle)){x.font='600 22px Inter,sans-serif';const bw=x.measureText('★ creator').width+28;x.fillStyle='#cc241d';x.beginPath();x.roundRect(hx,118,bw,38,19);x.fill();x.fillStyle='#fff';x.fillText('★ creator',hx+14,145)}
+  x.font='400 28px Inter,sans-serif';x.fillStyle='#ebdbb2';
+  x.fillText((D.info.rank?D.info.rank[0].toUpperCase()+D.info.rank.slice(1):'Unrated')+(D.info.rating?' · '+D.info.rating:'')+(D.info.maxRating?'  (max '+D.info.maxRating+')':''),60,210);
+  const st=[[A.solved.length,'solved'],[A.best+'d','best streak'],[D.rating.length,'contests'],[mx(A.solved)||'—','hardest']];
+  st.forEach(([v,l],i)=>{const sx=60+i*190;x.font='600 52px "JetBrains Mono",monospace';x.fillStyle='#ebdbb2';x.fillText(String(v),sx,320);x.font='400 22px Inter,sans-serif';x.fillStyle='#a89984';x.fillText(l,sx,355)});
+  // heatmap, last 26 weeks
+  const cs=17,gp=4,start=new Date(A.today);start.setDate(start.getDate()-7*25-start.getDay());let col=0;
+  for(let d=new Date(start);d<=A.today;d.setDate(d.getDate()+1)){const row=d.getDay();if(row===0&&d>start)col++;const n=A.days[dayKey(d.getTime()/1000)]||0;
+    x.fillStyle=n===0?'#32302f':n===1?'#5a6b1f':n<=3?'#8a9a1e':n<=5?'#b8bb26':'#d5e05a';x.beginPath();x.roundRect(60+col*(cs+gp),410+row*(cs+gp),cs,cs,3);x.fill()}
+  x.font='400 18px Inter,sans-serif';x.fillStyle='#7c6f64';x.fillText('last 6 months',60,400);
+  const top=Object.entries(A.tags).sort((a,b)=>b[1].s-a[1].s).slice(0,4);
+  x.font='400 18px Inter,sans-serif';x.fillStyle='#7c6f64';x.fillText('top tags',680,400);
+  top.forEach(([g,t],i)=>{x.font='600 24px Inter,sans-serif';x.fillStyle='#ebdbb2';x.fillText(g,680,440+i*38);x.font='400 22px "JetBrains Mono",monospace';x.fillStyle='#a89984';x.textAlign='right';x.fillText(String(t.s),1140,440+i*38);x.textAlign='left'});
+  x.font='400 20px Inter,sans-serif';x.fillStyle='#7c6f64';x.textAlign='right';x.fillText('nisarg0510.github.io/cf-tracker',1140,600);x.textAlign='left';
+  $('dl').href=cv.toDataURL('image/png');$('dl').download=D.handle+'-cf-stats.png';
+}
+const profileLink=()=>'https://nisarg0510.github.io/cf-tracker/?handle='+encodeURIComponent(D.handle);
 
 /* ---------- routing & events ---------- */
 const VIEWS=['overview','practice','contests','problems','compare'];
@@ -460,6 +591,13 @@ for(const id of ['pmin','pmax','pn'])$(id).addEventListener('change',()=>{$('pmi
 $('ptag').addEventListener('change',()=>{if(PSET&&A)showPicks(newPicks())});
 $('vtype').addEventListener('change',virtual);$('vq').addEventListener('input',virtual);
 $('cf').addEventListener('submit',e=>{e.preventDefault();if(D)compare($('fh').value.trim())});
+$('share').addEventListener('click',()=>{if(!D)return;$('modal').hidden=false;$('cpmsg').textContent='';drawCard()});
+$('mclose').addEventListener('click',()=>{$('modal').hidden=true});
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')$('modal').hidden=true});
+addEventListener('keydown',e=>{if(e.key==='Escape')$('modal').hidden=true});
+$('cpimg').addEventListener('click',()=>{$('card').toBlob(async b=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);$('cpmsg').textContent='Image copied'}catch{$('cpmsg').textContent='Copy not supported here, use Download'}})});
+$('cplink').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(profileLink());$('cpmsg').textContent='Link copied'}catch{$('cpmsg').textContent=profileLink()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)liveTick()});
 const tip=$('tip');
 document.addEventListener('mousemove',e=>{const t=e.target.closest&&e.target.closest('[data-t]');if(t){tip.textContent=t.dataset.t;tip.style.display='block';tip.style.left=Math.min(e.clientX+12,innerWidth-290)+'px';tip.style.top=e.clientY+14+'px'}else tip.style.display='none'});
 
