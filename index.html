@@ -116,6 +116,11 @@ section:not([hidden]){animation:fade .35s ease}
 .bm{display:inline-block;background:#fabd2f;color:#1d2021!important;font-weight:700;padding:3px 12px;border-radius:14px;cursor:grab;margin:0 4px}
 .wk{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;background:#1d202199;border:1px solid #fe801955;border-radius:10px;padding:12px}
 .wk .hb,#wkgo{background:#fe8019;border-color:#fe8019;color:#1d2021;font-weight:600;border-radius:20px}
+.setup{margin-top:14px;background:#1d2021b3;border:1px solid #fe801955;border-radius:12px;padding:12px 14px}.setup summary{cursor:pointer;font-size:15px}
+.cmp2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:12px 0}
+.tier{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}.tier ul{margin:6px 0 0;padding-left:18px;color:var(--dim)}.tier li{margin:3px 0}
+.tier.adv{border-color:#fe8019;background:linear-gradient(135deg,#3a2217,#282828)}.tier.adv ul{color:var(--ink)}.tt{font-weight:700}.tier.adv .tt{color:#fe8019}
+.steps{margin:6px 0 0;padding-left:22px;font-size:14px}.steps li{margin:10px 0}.steps li.done::marker{color:var(--grn)}.steps li.done>b:first-child::after{content:'  ✓ done';color:var(--grn);font-weight:600}
 .hero p{color:var(--dim);margin:6px 0 14px;max-width:60ch}
 .cchips{display:flex;gap:8px;flex-wrap:wrap}.cchips button{border-radius:20px;font-size:14px;padding:6px 14px}.cchips button.on{background:#fe8019;border-color:#fe8019;color:#1d2021;font-weight:600}
 .board{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}.board .chip{font-size:16px;min-width:44px;padding:8px 10px;border-radius:8px}
@@ -220,17 +225,34 @@ footer{color:var(--mut);font-size:13px;text-align:center;margin-top:30px}footer 
     <div class="herot">Post-contest coach</div>
     <p>See what went wrong in each problem, get hints one step at a time, and practise similar problems.</p>
     <div class="cchips" id="cchips"></div>
-    <div class="bmrow">⚡ <b>Auto-load your code:</b> drag <a class="bm" href="javascript:(async()=>{const%20O=%27https://nisarg0510.github.io%27;if(!/codeforces%5C.com%24/.test(location.hostname)){alert(%27CF%20Tracker:%20open%20any%20Codeforces%20page%20first.%27);return}const%20w=window.open(O+%27/cf-tracker/%23coach%27,%27cftracker%27);if(!w){alert(%27CF%20Tracker:%20allow%20pop-ups%20for%20codeforces.com%20and%20click%20again.%27);return}const%20src=d=>{const%20p=d.querySelector(%27%23program-source-text%27);return%20p?p.textContent:null},sleep=t=>new%20Promise(r=>setTimeout(r,t));let%20handle=null,known=[];const%20got=new%20Promise(res=>addEventListener(%27message%27,e=>{if(e.origin===O%26%26e.data%26%26e.data.type===%27cft-ready%27){handle=e.data.handle;known=e.data.known%7C%7C[];res()}}));await%20Promise.race([got,sleep(15000)]);const%20post=x=>w.postMessage(x,O),K=new%20Set(known);const%20cm=location.pathname.match(/%5C/(contest%7Cgym)%5C/(%5Cd+)/),sm=location.pathname.match(/submission%5C/(%5Cd+)/);if(sm){post({type:%27cft-code%27,cid:cm?+cm[2]:0,subs:[{id:+sm[1],code:src(document)}]});return}if(!handle){const%20a=document.querySelector(%27.lang-chooser%20a[href%5E=%22/profile/%22]%27);handle=a%26%26a.textContent.trim()}if(!handle){post({type:%27cft-progress%27,msg:%27Load%20your%20handle%20in%20CF%20Tracker%20first,%20then%20click%20the%20bookmark%20again.%27});return}const%20api=cm?%27/api/contest.status?contestId=%27+cm[2]+%27%26handle=%27:%27/api/user.status?from=1%26count=2000%26handle=%27;const%20r=await%20fetch(api+encodeURIComponent(handle)).then(r=>r.json()).catch(()=>({}));const%20L=(r.result%7C%7C[]).filter(s=>s.contestId%26%26!K.has(s.id)).slice(0,cm?30:200);if(!L.length){post({type:%27cft-code%27,cid:cm?+cm[2]:0,subs:[],done:1});return}let%20buf=[];for(let%20i=0;i%3CL.length;i++){const%20s=L[i];post({type:%27cft-progress%27,msg:%27Reading%20your%20code%20from%20Codeforces:%20%27+(i+1)+%27%20of%20%27+L.length+%27%E2%80%A6%20keep%20the%20Codeforces%20tab%20open.%27});try{const%20h=await%20fetch((s.contestId>=100000?%27/gym/%27:%27/contest/%27)+s.contestId+%27/submission/%27+s.id).then(r=>r.text());const%20c=src(new%20DOMParser().parseFromString(h,%27text/html%27));if(c)buf.push({id:s.id,code:c})}catch(e){}if(buf.length>=10%7C%7Ci===L.length-1){post({type:%27cft-code%27,cid:cm?+cm[2]:0,subs:buf,done:i===L.length-1?1:0});buf=[]}await%20sleep(700)}})();" title="Drag me to your bookmarks bar">CF → Tracker</a> to your bookmarks bar. Click it on your Codeforces <b>profile</b> to load <b>all</b> your code (newest 200), or on a contest or submission page for just that one.</div>
+    <details class="setup" id="keybox" open>
+      <summary><b>Unlock advanced analysis</b> <span id="setupst"></span></summary>
+      <div class="cmp2">
+        <div class="tier"><div class="tt">Free, works right away</div><ul>
+          <li>Scoreboard and result for every problem</li><li>What each verdict means (TLE, WA, RE…)</li><li>Similar problems to practise</li></ul></div>
+        <div class="tier adv"><div class="tt">✦ Advanced, 2 minutes to set up</div><ul>
+          <li><b>Code-level mistakes</b>: overflow, missed resets, edge cases, quoted from your code</li>
+          <li><b>Complexity vs constraints</b>, with the actual operation count</li>
+          <li><b>Step-by-step hints</b> that never give the answer away</li>
+          <li><b>Weakness report</b> across all your code, so it sees what really goes wrong instead of guessing from tags</li>
+          <li>A <b>7-day practice plan</b> built from your mistakes</li></ul></div>
+      </div>
+      <ol class="steps">
+        <li id="st1"><b>Get a free Gemini key</b> at <a href="https://aistudio.google.com/apikey" target="_blank" style="color:var(--ac)">aistudio.google.com/apikey</a> (sign in with Google, click "Create API key") and paste it here:
+          <div class="filters" style="margin:8px 0 0"><input id="gkey" type="password" placeholder="Paste your Gemini API key" style="flex:1 1 240px" autocomplete="off"><button id="gsave" class="hb">Save key</button><button id="gdel">Remove</button></div>
+          <div class="sub">Saved only in this browser and sent only to Google. Free, with no card needed.</div></li>
+        <li id="st2"><b>Drag this button to your bookmarks bar:</b> <a class="bm" href="javascript:(async()=>{const%20O=%27https://nisarg0510.github.io%27;if(!/codeforces%5C.com%24/.test(location.hostname)){alert(%27CF%20Tracker:%20open%20any%20Codeforces%20page%20first.%27);return}const%20w=window.open(O+%27/cf-tracker/%23coach%27,%27cftracker%27);if(!w){alert(%27CF%20Tracker:%20allow%20pop-ups%20for%20codeforces.com%20and%20click%20again.%27);return}const%20src=d=>{const%20p=d.querySelector(%27%23program-source-text%27);return%20p?p.textContent:null},sleep=t=>new%20Promise(r=>setTimeout(r,t));let%20handle=null,known=[];const%20got=new%20Promise(res=>addEventListener(%27message%27,e=>{if(e.origin===O%26%26e.data%26%26e.data.type===%27cft-ready%27){handle=e.data.handle;known=e.data.known%7C%7C[];res()}}));await%20Promise.race([got,sleep(15000)]);const%20post=x=>w.postMessage(x,O),K=new%20Set(known);const%20cm=location.pathname.match(/%5C/(contest%7Cgym)%5C/(%5Cd+)/),sm=location.pathname.match(/submission%5C/(%5Cd+)/);if(sm){post({type:%27cft-code%27,cid:cm?+cm[2]:0,subs:[{id:+sm[1],code:src(document)}]});return}if(!handle){const%20a=document.querySelector(%27.lang-chooser%20a[href%5E=%22/profile/%22]%27);handle=a%26%26a.textContent.trim()}if(!handle){post({type:%27cft-progress%27,msg:%27Load%20your%20handle%20in%20CF%20Tracker%20first,%20then%20click%20the%20bookmark%20again.%27});return}const%20api=cm?%27/api/contest.status?contestId=%27+cm[2]+%27%26handle=%27:%27/api/user.status?from=1%26count=2000%26handle=%27;const%20r=await%20fetch(api+encodeURIComponent(handle)).then(r=>r.json()).catch(()=>({}));const%20L=(r.result%7C%7C[]).filter(s=>s.contestId%26%26!K.has(s.id)).slice(0,cm?30:200);if(!L.length){post({type:%27cft-code%27,cid:cm?+cm[2]:0,subs:[],done:1});return}let%20buf=[];for(let%20i=0;i%3CL.length;i++){const%20s=L[i];post({type:%27cft-progress%27,msg:%27Reading%20your%20code%20from%20Codeforces:%20%27+(i+1)+%27%20of%20%27+L.length+%27%E2%80%A6%20keep%20the%20Codeforces%20tab%20open.%27});try{const%20h=await%20fetch((s.contestId>=100000?%27/gym/%27:%27/contest/%27)+s.contestId+%27/submission/%27+s.id).then(r=>r.text());const%20c=src(new%20DOMParser().parseFromString(h,%27text/html%27));if(c)buf.push({id:s.id,code:c})}catch(e){}if(buf.length>=10%7C%7Ci===L.length-1){post({type:%27cft-code%27,cid:cm?+cm[2]:0,subs:buf,done:i===L.length-1?1:0});buf=[]}await%20sleep(700)}})();" title="Drag me to your bookmarks bar">CF → Tracker</a>
+          <div class="sub">Can't see the bar? Chrome: Cmd+Shift+B (Ctrl+Shift+B on Windows). Safari: View → Show Favorites Bar.</div></li>
+        <li id="st3"><b>Open your Codeforces profile and click the bookmark.</b> It reads your newest 200 submissions (about 1 per second), so keep that tab open. Next time it only loads new ones.</li>
+        <li id="st4"><b>Come back here</b> and press <b>Analyze all my code</b> below, or "Review my code" on any problem.</li>
+      </ol>
+    </details>
     <div id="cimp" class="sub" style="margin-top:6px"></div>
     <div class="wk"><div><b>🧠 Weakness report</b><div class="sub" id="wkst"></div></div><button class="hb" id="wkgo">Analyze all my code</button></div>
     <div class="filters" style="margin:10px 0 0"><select id="csel" hidden></select><input id="cid" placeholder="Other contest: ID or link" style="width:220px"><button id="cgo">Go</button></div>
   </div>
   <div id="wkout"></div>
   <div id="coach"></div>
-  <details class="card" id="keybox"><summary style="cursor:pointer;color:var(--dim)">⚙ AI settings (free Gemini key) <span id="keyst"></span></summary>
-    <p style="font-size:14px;color:var(--dim)">The AI review uses Google Gemini with <b>your own free key</b>. Get one in a minute at <a href="https://aistudio.google.com/apikey" target="_blank" style="color:var(--ac)">aistudio.google.com/apikey</a> and paste it below. It is saved only in this browser and sent only to Google.</p>
-    <div class="filters"><input id="gkey" type="password" placeholder="Gemini API key" style="flex:1 1 260px" autocomplete="off"><button id="gsave">Save key</button><button id="gdel">Remove</button></div>
-  </details>
 </section>
 
 <section id="v-compare" hidden>
@@ -725,14 +747,14 @@ function coach(cid){
 /* code imported from Codeforces via the bookmark */
 let CODES=LS.get('cft.codes',{});
 function saveCodes(){let ids=Object.keys(CODES).map(Number).sort((a,b)=>b-a),tot=0;const keep={};for(const id of ids){tot+=CODES[id].length;if(tot>1800000||Object.keys(keep).length>=400)break;keep[id]=CODES[id]}CODES=keep;if(!LS.set('cft.codes',CODES)){try{localStorage.removeItem('cft.codes')}catch{}}}
-function wkStatus(){const n=A?A.P.length&&D.subs.filter(x=>CODES[x[4]]).length:Object.keys(CODES).length;$('wkst').textContent=n?`${n} submissions with code loaded. Finds patterns across all of them.`:'Click the CF → Tracker bookmark on your Codeforces profile first, so I can read your code.'}
+function wkStatus(){const n=A?A.P.length&&D.subs.filter(x=>CODES[x[4]]).length:Object.keys(CODES).length;$('wkst').textContent=n?`${n} submissions with code loaded. Finds patterns across all of them.`:'Finish steps 2 and 3 above first, so it can read your code.'}
 let PENDING=0,IMPORTED=0,IMPORTED_MULTI=0;
 addEventListener('message',e=>{
   if(!/^https:\/\/([a-z0-9-]+\.)?codeforces\.com$/.test(e.origin)||!e.data||typeof e.data!=='object')return;
   if(e.data.type==='cft-progress'){$('cimp').textContent=String(e.data.msg||'');location.hash='#coach';return}
   if(e.data.type!=='cft-code')return;
   let n=0;for(const x of e.data.subs||[]){if(x&&typeof x.code==='string'&&Number.isFinite(+x.id)){CODES[+x.id]=x.code.slice(0,60000);n++}}
-  saveCodes();wkStatus();
+  saveCodes();wkStatus();try{setupUI()}catch{}
   IMPORTED+=n;if(e.data.done||e.data.subs?.length===1&&!IMPORTED_MULTI)$('cimp').textContent=IMPORTED?`✓ Loaded code for ${IMPORTED} ${IMPORTED===1?'submission':'submissions'}. Open "Review my code" on a problem, or run the weakness report.`:'Nothing new to load. Your code is already here (or Codeforces is hiding it until a contest ends).';
   if(!e.data.done)IMPORTED_MULTI=1;
   location.hash='#coach';const cid=+e.data.cid;
@@ -742,7 +764,8 @@ if(window.opener){try{window.opener.postMessage({type:'cft-ready',handle:LS.get(
 
 /* Gemini (bring your own key) */
 const gkey=()=>LS.get('cft.gkey','');
-function keyUI(){const k=gkey();$('keyst').textContent=k?'· key saved':'· no key yet';$('keyst').style.color=k?'var(--grn)':'var(--org)';$('gkey').value=k?'••••••••'+k.slice(-4):''}
+function setupUI(){const k=!!gkey(),c=Object.keys(CODES).length>0;$('st1').classList.toggle('done',k);$('st2').classList.toggle('done',c);$('st3').classList.toggle('done',c);const n=k+c*1;$('setupst').textContent=n===2?'· all set ✓':`· ${n} of 2 steps done`;$('setupst').style.color=n===2?'var(--grn)':'var(--org)';if(n===2&&!setupUI.t){$('keybox').open=false;setupUI.t=1}}
+function keyUI(){const k=gkey();try{setupUI()}catch{}$('gkey').value=k?'••••••••'+k.slice(-4):''}
 async function gModel(){
   const c=LS.get('cft.gmodel',null);if(c&&Date.now()-c.at<7*864e5)return c.m;
   const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key='+encodeURIComponent(gkey()));const j=await r.json();
@@ -775,7 +798,7 @@ Reply with ONLY a JSON object, no markdown fences:
 async function weakness(){
   const out=$('wkout');
   if(!A){return}
-  if(!gkey()){$('keybox').open=true;$('keybox').scrollIntoView({behavior:'smooth'});out.innerHTML='<div class="card"><div class="tip2">Add your free Gemini key in AI settings (below) first.</div></div>';return}
+  if(!gkey()){$('keybox').open=true;$('keybox').scrollIntoView({behavior:'smooth'});out.innerHTML='<div class="card"><div class="tip2">Do step 1 above first (free Gemini key).</div></div>';return}
   const withCode=D.subs.filter(x=>CODES[x[4]]).sort((a,b)=>b[0]-a[0]);
   const fails=D.subs.filter(x=>x[1]&&!['OK','SKIPPED','TESTING'].includes(x[1]));
   const vc={};for(const f of fails)vc[f[1]]=(vc[f[1]]||0)+1;
@@ -805,7 +828,7 @@ Do NOT give solutions to specific problems. Reply with ONLY JSON:
 function parseAI(t){const m=t.match(/\{[\s\S]*\}/);if(!m)return null;try{return JSON.parse(m[0])}catch{return null}}
 async function runAI(mode,k){
   const out=document.querySelector(`[data-out="${CSS.escape(k)}"]`);
-  if(!gkey()){$('keybox').open=true;$('keybox').scrollIntoView({behavior:'smooth'});out.innerHTML='<div class="tip2">Add your free Gemini key in AI review settings (below) first.</div>';return}
+  if(!gkey()){$('keybox').open=true;$('keybox').scrollIntoView({behavior:'smooth'});out.innerHTML='<div class="tip2">Do step 1 in "Unlock advanced analysis" at the top first (free Gemini key).</div>';return}
   const o=A.map.get(k),pa=PSET&&PSET.find(a=>a[0]+a[1]===k),p=o?o.p:pobj(pa);
   const code=mode==='review'?document.querySelector(`[data-codebox="${CSS.escape(k)}"] textarea`).value.trim():'';
   if(mode==='review'&&code.length<10){out.innerHTML='<div class="tip2">Paste your code first.</div>';return}
