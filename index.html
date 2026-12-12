@@ -604,7 +604,7 @@ const profileLink=()=>'https://nisarg0510.github.io/cf-tracker/?handle='+encodeU
 
 /* ---------- coach ---------- */
 const VMSG={
-  TIME_LIMIT_EXCEEDED:(n)=>`Time limit on test ${n}. Your approach is probably too slow for the largest input. Rule of thumb: about 10^8 simple operations per second. n ≤ 2·10^5 needs O(n log n) or O(n); n ≤ 5000 allows O(n²); n ≤ 500 allows O(n³); n ≤ 20 allows O(2^n). With many test cases, use the "sum of n" limit and never clear a huge array (memset) for every test. Also use fast input (ios::sync_with_stdio(false); cin.tie(nullptr)) and '\\n' instead of endl.`,
+  TIME_LIMIT_EXCEEDED:(n)=>`Time limit on test ${n}. Your approach is probably too slow for the largest input. Rule of thumb: about 10^8 simple operations per second. n ≤ 2·10^5 needs O(n log n) or O(n); n ≤ 5000 allows O(n²); n ≤ 500 allows O(n³); n ≤ 20 allows O(2^n). With many test cases, use the "sum of n" limit and never clear a huge array (memset) for every test. Also use fast I/O: in C++ ios::sync_with_stdio(false); cin.tie(nullptr) and '\\n' instead of endl; in C use scanf/printf.`,
   WRONG_ANSWER:(n)=>n===1?`Wrong answer on test 1, which is the sample. Re-read the statement and output format, and run the samples locally before submitting.`:n===2?`Wrong answer on test 2. Test 2 usually has many small cases: check n = 1, all elements equal, already sorted input, and that you reset every global variable between test cases.`:`Wrong answer on test ${n}. Common causes: integer overflow (products or sums above 2·10^9 need long long), an edge case at the limits, or a greedy idea that is not always correct. Try to break your own idea with a small hand-made case.`,
   RUNTIME_ERROR:(n)=>`Runtime error on test ${n}: usually an array index out of range, division by zero, reading an empty container (front/back/top of an empty one), or recursion that is too deep.`,
   MEMORY_LIMIT_EXCEEDED:(n)=>`Memory limit on test ${n}: an array or container is too big (an n×n table with n = 2·10^5 never fits), or something grows inside a loop without being cleared.`,
@@ -697,9 +697,9 @@ async function gemini(prompt,url){
   if(!r.ok)throw new Error(j.error?.message||'Gemini error');
   return (j.candidates?.[0]?.content?.parts||[]).map(x=>x.text||'').join('');
 }
-function aiPrompt(mode,o,p,url,code,subs){
+function aiPrompt(mode,o,p,url,code,subs,lang){
   const solved=!!o?.ac;
-  return `You are a friendly competitive programming coach for a beginner-to-intermediate Codeforces user who writes C++.
+  return `You are a friendly competitive programming coach for a beginner-to-intermediate Codeforces user. Their language: ${lang||'C++'}.
 Problem: Codeforces ${p.contestId}${p.index} "${p.name}" (rating ${p.rating||'unknown'}, tags: ${(p.tags||[]).join(', ')}). Statement: ${url}
 Read the statement at that URL, especially the input constraints and the time limit. If you cannot open it, use what you know about this exact problem.
 ${subs?`The user's submissions, oldest first: ${subs}.`:''}
@@ -718,7 +718,7 @@ async function runAI(mode,k){
   const subs=D.subs.filter(s=>s[3]===k).sort((a,b)=>a[0]-b[0]).map(s=>`${VSHORT[s[1]]||s[1]}${s[1]!=='OK'?' on test '+((s[5]||0)+1):''} (${s[6]}ms)`).join(', ');
   out.innerHTML='<div class="ai">Thinking… this takes 10 to 30 seconds.</div>';
   try{
-    const txt=await gemini(aiPrompt(mode,o,p,plink(p),code,subs),plink(p)),j=parseAI(txt);
+    const txt=await gemini(aiPrompt(mode,o,p,plink(p),code,subs,(D.subs.filter(s=>s[3]===k).pop()||[])[8]),plink(p)),j=parseAI(txt);
     if(!j){out.innerHTML=`<div class="ai" style="white-space:pre-wrap">${esc(txt)}</div>`;return}
     const hs=(j.hints||[]).filter(Boolean);
     out.innerHTML=`<div class="ai">${j.summary?`<div>${esc(j.summary)}</div>`:''}
