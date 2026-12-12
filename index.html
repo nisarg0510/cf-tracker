@@ -134,6 +134,7 @@ section:not([hidden]){animation:fade .35s ease}
 .iss{background:var(--bg3);border-radius:8px;padding:8px 10px;margin:6px 0;font-size:14px}.iss summary{cursor:pointer;color:var(--org)}.iss p{margin:6px 0 0;color:var(--dim)}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.acts button{border-radius:20px;font-size:14px;padding:7px 14px}
 .acts button.hb{background:#fe8019;border-color:#fe8019;color:#1d2021;font-weight:600}
+.chip.sel{outline:2px solid var(--ink)}button.chip{border:0}
 .subchips{margin-top:6px;font-size:13px;color:var(--mut)}.subchips a{margin:2px}
 footer{color:var(--mut);font-size:13px;text-align:center;margin-top:30px}footer a{color:var(--dim)}
 @media(max-width:600px){th.hide,td.hide{display:none}.stat b{font-size:22px}}
@@ -728,13 +729,13 @@ function coach(cid){
       <div class="pch"><span class="pl">${esc(l)}</span><div><a href="${plink(p)}" target="_blank">${esc(p.name||'Problem '+l)}</a><div class="sub">${p.rating?`<span style="color:${rankColor(p.rating)}">${p.rating}</span> · `:''}${esc((p.tags||[]).filter(t=>t!=='*special').slice(0,3).join(', '))}</div></div></div>
       <div class="verd ${o?.ac?'ok':o?'bad':''}">${verd}</div>
       ${iss}
-      ${ss.length?`<div class="subchips">Your code: ${ss.map(x=>`<a href="https://codeforces.com/contest/${cid}/submission/${x[4]}" target="_blank" class="chip ${x[1]==='OK'?'live':'owe'}">${esc(VSHORT[x[1]]||x[1]||'')} ↗</a>`).join('')}</div>`:''}
-      <div class="acts"><button class="hb" data-ai="hints" data-k="${esc(k)}">💡 ${o?.ac?'Better approach':'Hints'}</button>${have.length?have.map(x=>`<button data-rv="${x[4]}" data-k="${esc(k)}">🔍 Review ${esc(VSHORT[x[1]]||x[1]||'')}${x[1]!=='OK'&&x[1]!=='COMPILATION_ERROR'&&x[1]!=='SKIPPED'?' t'+((x[5]||0)+1):''}</button>`).join(''):ss.length?`<button data-ai="toggle" data-k="${esc(k)}">🔍 Review my code</button>`:''}<button data-sim="${esc(k)}">🧩 Similar</button></div>
+      ${ss.length?`<div class="subchips">Your code: ${ss.map((x,i)=>`<a href="https://codeforces.com/contest/${cid}/submission/${x[4]}" target="_blank" class="chip ${x[1]==='OK'?'live':'owe'}" title="Attempt ${i+1}">#${i+1} ${esc(VSHORT[x[1]]||x[1]||'')} ↗</a>`).join('')}</div>`:''}
+      <div class="acts"><button class="hb" data-ai="hints" data-k="${esc(k)}">💡 ${o?.ac?'Better approach':'Hints'}</button>${ss.length?`<button data-ai="toggle" data-k="${esc(k)}">🔍 Review my code</button>`:''}<button data-sim="${esc(k)}">🧩 Similar</button></div>
       <div data-simbox="${esc(k)}" hidden style="margin-top:10px">${sim.length?sim.map(a=>{const q=pobj(a);return `<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line)"><a href="${plink(q)}" target="_blank">${esc(q.name)}</a><span class="st" style="color:${rankColor(q.rating)}">${q.rating}</span></div>`}).join(''):'<div class="sub">No close matches yet.</div>'}${ext.length?`<div style="margin-top:6px;font-size:13px">Also try: ${ext.map(([n,u])=>`<a href="${u}" target="_blank" style="color:var(--blu)">${esc(n)}</a>`).join(' · ')}</div>`:''}</div>
-      ${have.length?'':`<div data-codebox="${esc(k)}" hidden class="ai">
-        ${have.length?`<div style="font-size:14px;margin-bottom:8px">✓ Code loaded. Review: ${have.map(x=>`<button class="chip ${x[1]==='OK'?'live':'owe'}" data-load="${x[4]}" style="border:0;cursor:pointer">${esc(VSHORT[x[1]]||x[1]||'')}${x[1]!=='OK'&&x[1]!=='COMPILATION_ERROR'?' t'+((x[5]||0)+1):''}</button>`).join(' ')}</div>`:`<div style="font-size:14px;margin-bottom:8px">Open your code above (↗), click <b>Copy</b> on Codeforces, then come back and paste. Or use the <b>CF → Tracker</b> bookmark at the top to load it automatically.</div>`}
+      <div data-codebox="${esc(k)}" ${have.length?'':'hidden'} class="ai">
+        ${have.length?`<div style="font-size:14px;margin-bottom:8px">✓ Code loaded. Review: ${have.map(x=>`<button class="chip ${x[1]==='OK'?'live':'owe'} ${x===pick?'sel':''}" data-load="${x[4]}" style="cursor:pointer" title="Attempt ${ss.indexOf(x)+1}, ${esc(new Date(x[0]*1000).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}))}">#${ss.indexOf(x)+1} ${esc(VSHORT[x[1]]||x[1]||'')}${x[1]!=='OK'&&x[1]!=='COMPILATION_ERROR'&&x[1]!=='SKIPPED'?' t'+((x[5]||0)+1):''}</button>`).join(' ')}</div>`:`<div style="font-size:14px;margin-bottom:8px">Open your code above (↗), click <b>Copy</b> on Codeforces, then come back and paste. Or use the <b>CF → Tracker</b> bookmark at the top to load it automatically.</div>`}
         <textarea class="code" placeholder="Your code goes here">${have.length?esc(CODES[pick[4]]):''}</textarea>
-        <div class="acts" style="margin-top:6px"><button data-paste="${esc(k)}">📋 Paste</button><button class="hb" data-ai="review" data-k="${esc(k)}">Analyze my code</button></div></div>`}
+        <div class="acts" style="margin-top:6px"><button data-paste="${esc(k)}">📋 Paste</button><button class="hb" data-ai="review" data-k="${esc(k)}">Analyze my code</button></div></div>
       <div data-out="${esc(k)}"></div></div>`}).join('');
   const top=Object.entries(vc).sort((a,b)=>b[1]-a[1])[0];
   const lesson=top?{TIME_LIMIT_EXCEEDED:'Check complexity against n before coding.',WRONG_ANSWER:'Test edge cases and overflow before submitting.',RUNTIME_ERROR:'Watch array bounds and empty containers.',MEMORY_LIMIT_EXCEEDED:'Estimate memory before allocating.'}[top[0]]||'':'';
@@ -826,11 +827,11 @@ Do NOT give solutions to specific problems. Reply with ONLY JSON:
   }catch(e){out.innerHTML=`<div class="card"><div class="tip2">Weakness report failed: ${esc(e.message)}</div></div>`}
 }
 function parseAI(t){const m=t.match(/\{[\s\S]*\}/);if(!m)return null;try{return JSON.parse(m[0])}catch{return null}}
-async function runAI(mode,k,subId){
+async function runAI(mode,k){
   const out=document.querySelector(`[data-out="${CSS.escape(k)}"]`);
   if(!gkey()){$('keybox').open=true;$('keybox').scrollIntoView({behavior:'smooth'});out.innerHTML='<div class="tip2">Do step 1 in "Unlock advanced analysis" at the top first (free Gemini key).</div>';return}
   const o=A.map.get(k),pa=PSET&&PSET.find(a=>a[0]+a[1]===k),p=o?o.p:pobj(pa);
-  const sr=subId&&D.subs.find(x=>String(x[4])===String(subId));const code=mode==='review'?(subId?(sr?`// This submission got: ${VSHORT[sr[1]]||sr[1]}${sr[1]!=='OK'?' on test '+((sr[5]||0)+1):''}, ${sr[6]} ms\n`:'')+(CODES[subId]||''):document.querySelector(`[data-codebox="${CSS.escape(k)}"] textarea`).value).trim():'';
+  const bx=document.querySelector(`[data-codebox="${CSS.escape(k)}"]`),sid=bx&&(bx.dataset.sub||bx.querySelector('.sel')?.dataset.load),sr=sid&&D.subs.find(x=>String(x[4])===String(sid));const code=mode==='review'&&bx?((sr?`// This submission got: ${VSHORT[sr[1]]||sr[1]}${sr[1]!=='OK'?' on test '+((sr[5]||0)+1):''}, ${sr[6]} ms\n`:'')+bx.querySelector('textarea').value).trim():'';
   if(mode==='review'&&code.length<10){out.innerHTML='<div class="tip2">Paste your code first.</div>';return}
   const subs=D.subs.filter(s=>s[3]===k).sort((a,b)=>a[0]-b[0]).map(s=>`${VSHORT[s[1]]||s[1]}${s[1]!=='OK'?' on test '+((s[5]||0)+1):''} (${s[6]}ms)`).join(', ');
   out.innerHTML='<div class="ai">Thinking… this takes 10 to 30 seconds.</div>';
@@ -883,8 +884,7 @@ $('cbd').addEventListener('click',e=>{const a=e.target.closest('[data-coach]');i
 $('coach').addEventListener('click',e=>{
   const b=e.target.closest('[data-ai]');
   if(b){const k=b.dataset.k;if(b.dataset.ai==='toggle'){const bx=document.querySelector(`[data-codebox="${CSS.escape(k)}"]`);bx.hidden=!bx.hidden}else runAI(b.dataset.ai,k);return}
-  const rv=e.target.closest('[data-rv]');if(rv){runAI('review',rv.dataset.k,rv.dataset.rv);return}
-  const ld=e.target.closest('[data-load]');if(ld){const ta=ld.closest('[data-codebox]').querySelector('textarea');ta.value=CODES[ld.dataset.load]||'';return}
+  const ld=e.target.closest('[data-load]');if(ld){const bx=ld.closest('[data-codebox]');bx.querySelector('textarea').value=CODES[ld.dataset.load]||'';for(const b of bx.querySelectorAll('[data-load]'))b.classList.toggle('sel',b===ld);bx.dataset.sub=ld.dataset.load;return}
   const sb=e.target.closest('[data-sim]');if(sb){const bx=document.querySelector(`[data-simbox="${CSS.escape(sb.dataset.sim)}"]`);bx.hidden=!bx.hidden;return}
   const pb=e.target.closest('[data-paste]');if(pb){const ta=pb.closest('[data-codebox]').querySelector('textarea');navigator.clipboard.readText().then(t=>{ta.value=t;ta.focus()}).catch(()=>{ta.focus();ta.placeholder='Your browser blocked clipboard access. Click here and press Cmd+V (Ctrl+V).'});return}
   const h=e.target.closest('[data-hint]');if(h){h.nextElementSibling.hidden=false;h.hidden=true;const nx=h.parentElement.nextElementSibling?.querySelector('[data-hint]');if(nx)nx.disabled=false}
