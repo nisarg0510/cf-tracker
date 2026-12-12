@@ -114,6 +114,8 @@ section:not([hidden]){animation:fade .35s ease}
 .herot{font:700 clamp(24px,4vw,34px)/1.1 Inter,sans-serif;background:linear-gradient(90deg,#fe8019,#fabd2f);-webkit-background-clip:text;background-clip:text;color:transparent}
 .bmrow{font-size:14px;color:var(--ink);margin-top:14px;background:#1d202199;border-radius:10px;padding:10px 12px}
 .bm{display:inline-block;background:#fabd2f;color:#1d2021!important;font-weight:700;padding:3px 12px;border-radius:14px;cursor:grab;margin:0 4px}
+.wk{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;background:#1d202199;border:1px solid #fe801955;border-radius:10px;padding:12px}
+.wk .hb,#wkgo{background:#fe8019;border-color:#fe8019;color:#1d2021;font-weight:600;border-radius:20px}
 .hero p{color:var(--dim);margin:6px 0 14px;max-width:60ch}
 .cchips{display:flex;gap:8px;flex-wrap:wrap}.cchips button{border-radius:20px;font-size:14px;padding:6px 14px}.cchips button.on{background:#fe8019;border-color:#fe8019;color:#1d2021;font-weight:600}
 .board{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}.board .chip{font-size:16px;min-width:44px;padding:8px 10px;border-radius:8px}
@@ -218,10 +220,12 @@ footer{color:var(--mut);font-size:13px;text-align:center;margin-top:30px}footer 
     <div class="herot">Post-contest coach</div>
     <p>See what went wrong in each problem, get hints one step at a time, and practise similar problems.</p>
     <div class="cchips" id="cchips"></div>
-    <div class="bmrow">⚡ <b>Auto-load your code:</b> drag <a class="bm" href="javascript:(async()=>{const%20O=%27https://nisarg0510.github.io%27,m=location.pathname.match(/%5C/(contest%7Cgym)%5C/(%5Cd+)/);if(!/codeforces%5C.com%24/.test(location.hostname)%7C%7C!m){alert(%27CF%20Tracker:%20open%20a%20Codeforces%20contest%20or%20submission%20page%20first.%27);return}const%20pre=m[0],cid=+m[2],w=window.open(O+%27/cf-tracker/%23coach%27,%27cftracker%27);if(!w){alert(%27CF%20Tracker:%20allow%20pop-ups%20for%20codeforces.com%20and%20click%20again.%27);return}const%20src=d=>{const%20p=d.querySelector(%27%23program-source-text%27);return%20p?p.textContent:null},sleep=t=>new%20Promise(r=>setTimeout(r,t));let%20handle=null;const%20got=new%20Promise(res=>addEventListener(%27message%27,e=>{if(e.origin===O%26%26e.data%26%26e.data.type===%27cft-ready%27){handle=e.data.handle;res()}}));await%20Promise.race([got,sleep(15000)]);const%20post=x=>w.postMessage(x,O);const%20sm=location.pathname.match(/submission%5C/(%5Cd+)/);let%20subs=[];if(sm){subs=[{id:+sm[1],code:src(document)}]}else{if(!handle){const%20a=document.querySelector(%27.lang-chooser%20a[href%5E=%22/profile/%22]%27);handle=a%26%26a.textContent.trim()}if(!handle){post({type:%27cft-progress%27,msg:%27Load%20your%20handle%20in%20CF%20Tracker%20first,%20then%20click%20the%20bookmark%20again.%27});return}const%20r=await%20fetch(%27/api/contest.status?contestId=%27+cid+%27%26handle=%27+encodeURIComponent(handle)).then(r=>r.json()).catch(()=>({}));const%20L=(r.result%7C%7C[]).slice(0,20);for(let%20i=0;i%3CL.length;i++){post({type:%27cft-progress%27,msg:%27Reading%20your%20code%20from%20Codeforces:%20%27+(i+1)+%27%20of%20%27+L.length+%27%E2%80%A6%27});try{const%20h=await%20fetch(pre+%27/submission/%27+L[i].id).then(r=>r.text());subs.push({id:L[i].id,code:src(new%20DOMParser().parseFromString(h,%27text/html%27))})}catch(e){}await%20sleep(700)}}post({type:%27cft-code%27,cid,subs:subs.filter(s=>s.code)})})();" title="Drag me to your bookmarks bar">CF → Tracker</a> to your bookmarks bar. Then click it on any Codeforces contest or submission page.</div>
+    <div class="bmrow">⚡ <b>Auto-load your code:</b> drag <a class="bm" href="javascript:(async()=>{const%20O=%27https://nisarg0510.github.io%27;if(!/codeforces%5C.com%24/.test(location.hostname)){alert(%27CF%20Tracker:%20open%20any%20Codeforces%20page%20first.%27);return}const%20w=window.open(O+%27/cf-tracker/%23coach%27,%27cftracker%27);if(!w){alert(%27CF%20Tracker:%20allow%20pop-ups%20for%20codeforces.com%20and%20click%20again.%27);return}const%20src=d=>{const%20p=d.querySelector(%27%23program-source-text%27);return%20p?p.textContent:null},sleep=t=>new%20Promise(r=>setTimeout(r,t));let%20handle=null,known=[];const%20got=new%20Promise(res=>addEventListener(%27message%27,e=>{if(e.origin===O%26%26e.data%26%26e.data.type===%27cft-ready%27){handle=e.data.handle;known=e.data.known%7C%7C[];res()}}));await%20Promise.race([got,sleep(15000)]);const%20post=x=>w.postMessage(x,O),K=new%20Set(known);const%20cm=location.pathname.match(/%5C/(contest%7Cgym)%5C/(%5Cd+)/),sm=location.pathname.match(/submission%5C/(%5Cd+)/);if(sm){post({type:%27cft-code%27,cid:cm?+cm[2]:0,subs:[{id:+sm[1],code:src(document)}]});return}if(!handle){const%20a=document.querySelector(%27.lang-chooser%20a[href%5E=%22/profile/%22]%27);handle=a%26%26a.textContent.trim()}if(!handle){post({type:%27cft-progress%27,msg:%27Load%20your%20handle%20in%20CF%20Tracker%20first,%20then%20click%20the%20bookmark%20again.%27});return}const%20api=cm?%27/api/contest.status?contestId=%27+cm[2]+%27%26handle=%27:%27/api/user.status?from=1%26count=2000%26handle=%27;const%20r=await%20fetch(api+encodeURIComponent(handle)).then(r=>r.json()).catch(()=>({}));const%20L=(r.result%7C%7C[]).filter(s=>s.contestId%26%26!K.has(s.id)).slice(0,cm?30:200);if(!L.length){post({type:%27cft-code%27,cid:cm?+cm[2]:0,subs:[],done:1});return}let%20buf=[];for(let%20i=0;i%3CL.length;i++){const%20s=L[i];post({type:%27cft-progress%27,msg:%27Reading%20your%20code%20from%20Codeforces:%20%27+(i+1)+%27%20of%20%27+L.length+%27%E2%80%A6%20keep%20the%20Codeforces%20tab%20open.%27});try{const%20h=await%20fetch((s.contestId>=100000?%27/gym/%27:%27/contest/%27)+s.contestId+%27/submission/%27+s.id).then(r=>r.text());const%20c=src(new%20DOMParser().parseFromString(h,%27text/html%27));if(c)buf.push({id:s.id,code:c})}catch(e){}if(buf.length>=10%7C%7Ci===L.length-1){post({type:%27cft-code%27,cid:cm?+cm[2]:0,subs:buf,done:i===L.length-1?1:0});buf=[]}await%20sleep(700)}})();" title="Drag me to your bookmarks bar">CF → Tracker</a> to your bookmarks bar. Click it on your Codeforces <b>profile</b> to load <b>all</b> your code (newest 200), or on a contest or submission page for just that one.</div>
     <div id="cimp" class="sub" style="margin-top:6px"></div>
+    <div class="wk"><div><b>🧠 Weakness report</b><div class="sub" id="wkst"></div></div><button class="hb" id="wkgo">Analyze all my code</button></div>
     <div class="filters" style="margin:10px 0 0"><select id="csel" hidden></select><input id="cid" placeholder="Other contest: ID or link" style="width:220px"><button id="cgo">Go</button></div>
   </div>
+  <div id="wkout"></div>
   <div id="coach"></div>
   <details class="card" id="keybox"><summary style="cursor:pointer;color:var(--dim)">⚙ AI settings (free Gemini key) <span id="keyst"></span></summary>
     <p style="font-size:14px;color:var(--dim)">The AI review uses Google Gemini with <b>your own free key</b>. Get one in a minute at <a href="https://aistudio.google.com/apikey" target="_blank" style="color:var(--ac)">aistudio.google.com/apikey</a> and paste it below. It is saved only in this browser and sent only to Google.</p>
@@ -340,7 +344,7 @@ function render(d,quiet){
   table();goalUI();
   const tg=Object.keys(A.tags).sort();const ps=$('ptag').value;
   $('ptag').innerHTML='<option value="">Weak tags first</option>'+tg.map(t=>`<option ${t===ps?'selected':''}>${esc(t)}</option>`).join('');
-  ensurePset().then(()=>{practice();breakdown();coachSelect();if(PENDING){coach(PENDING);PENDING=0}else if(!$('coach').innerHTML&&$('csel').value)coach($('csel').value)}).catch(e=>{$('picks').innerHTML=`<div class="msg err">${esc(e.message)}</div>`});
+  ensurePset().then(()=>{practice();breakdown();coachSelect();wkStatus();if(PENDING){coach(PENDING);PENDING=0}else if(!$('coach').innerHTML&&$('csel').value)coach($('csel').value)}).catch(e=>{$('picks').innerHTML=`<div class="msg err">${esc(e.message)}</div>`});
   ensureContests().then(()=>{contests();breakdown();coachSelect();if(!quiet)liveTick()}).catch(e=>{$('upc').innerHTML=$('virt').innerHTML=`<div class="msg err">${esc(e.message)}</div>`});
   breakdown();
 }
@@ -496,7 +500,7 @@ function table(){
     <td><a href="${plink(o.p)}" target="_blank"><span class="st" style="color:var(--dim)">${esc(o.k)}</span> ${esc(o.p.name)}</a><br>${(o.p.tags||[]).map(g=>`<span class="pill">${esc(g)}</span>`).join('')}</td>
     <td class="num" style="color:${o.p.rating?rankColor(o.p.rating):'var(--mut)'}">${o.p.rating||'—'}</td>
     <td class="st ${o.ac?'ok':'bad'}" style="white-space:nowrap">${o.ac?'AC':'✗'} <span style="color:var(--mut);font-weight:400">${o.tries} ${o.tries>1?'tries':'try'}</span><br><span style="color:var(--mut);font-weight:400">${new Date((o.ac||o.last)*1000).toLocaleDateString()}</span></td>
-    <td><button class="star ${m.star?'on':''}" data-k="${esc(o.k)}" aria-label="Revisit">★</button></td>
+    <td><button class="star ${m.star?'on':''}" data-k="${esc(o.k)}" aria-label="Revisit">★</button>${o.cid&&o.cid<100000?`<br><a href="#coach" data-coachp="${o.cid}" style="font-size:12px;color:#fe8019">coach</a>`:''}</td>
     <td class="hide" style="width:34%"><textarea class="note" data-k="${esc(o.k)}" placeholder="idea, mistake, trick…">${esc(m.note||'')}</textarea></td></tr>`}).join('')||`<tr><td colspan="5" class="msg">${empty}</td></tr>`;
   $('more').innerHTML=L.length>shown?`<button id="mb">Show more (${L.length-shown} left)</button>`:'';
 }
@@ -719,19 +723,22 @@ function coach(cid){
     <div class="pgrid">${cards}</div>`;
 }
 /* code imported from Codeforces via the bookmark */
-let CODES={};try{CODES=JSON.parse(sessionStorage.getItem('cft.codes')||'{}')}catch{}
-let PENDING=0;
+let CODES=LS.get('cft.codes',{});
+function saveCodes(){let ids=Object.keys(CODES).map(Number).sort((a,b)=>b-a),tot=0;const keep={};for(const id of ids){tot+=CODES[id].length;if(tot>1800000||Object.keys(keep).length>=400)break;keep[id]=CODES[id]}CODES=keep;if(!LS.set('cft.codes',CODES)){try{localStorage.removeItem('cft.codes')}catch{}}}
+function wkStatus(){const n=A?A.P.length&&D.subs.filter(x=>CODES[x[4]]).length:Object.keys(CODES).length;$('wkst').textContent=n?`${n} submissions with code loaded. Finds patterns across all of them.`:'Click the CF → Tracker bookmark on your Codeforces profile first, so I can read your code.'}
+let PENDING=0,IMPORTED=0,IMPORTED_MULTI=0;
 addEventListener('message',e=>{
   if(!/^https:\/\/([a-z0-9-]+\.)?codeforces\.com$/.test(e.origin)||!e.data||typeof e.data!=='object')return;
   if(e.data.type==='cft-progress'){$('cimp').textContent=String(e.data.msg||'');location.hash='#coach';return}
   if(e.data.type!=='cft-code')return;
   let n=0;for(const x of e.data.subs||[]){if(x&&typeof x.code==='string'&&Number.isFinite(+x.id)){CODES[+x.id]=x.code.slice(0,60000);n++}}
-  try{sessionStorage.setItem('cft.codes',JSON.stringify(CODES))}catch{}
-  $('cimp').textContent=n?`✓ Loaded ${n} ${n===1?'submission':'submissions'} from Codeforces. Open "Review my code" on any problem.`:'No code found. Codeforces may hide code until the contest ends.';
+  saveCodes();wkStatus();
+  IMPORTED+=n;if(e.data.done||e.data.subs?.length===1&&!IMPORTED_MULTI)$('cimp').textContent=IMPORTED?`✓ Loaded code for ${IMPORTED} ${IMPORTED===1?'submission':'submissions'}. Open "Review my code" on a problem, or run the weakness report.`:'Nothing new to load. Your code is already here (or Codeforces is hiding it until a contest ends).';
+  if(!e.data.done)IMPORTED_MULTI=1;
   location.hash='#coach';const cid=+e.data.cid;
-  if(A&&PSET){coachSelect();coach(cid)}else PENDING=cid;
+  if(cid){if(A&&PSET){coachSelect();coach(cid)}else PENDING=cid}else if(A&&PSET&&$('csel').value)coach($('csel').value);
 });
-if(window.opener){try{window.opener.postMessage({type:'cft-ready',handle:LS.get('cft.handle','')||new URLSearchParams(location.search).get('handle')||''},'*')}catch{}}
+if(window.opener){try{window.opener.postMessage({type:'cft-ready',handle:LS.get('cft.handle','')||new URLSearchParams(location.search).get('handle')||'',known:Object.keys(CODES).map(Number)},'*')}catch{}}
 
 /* Gemini (bring your own key) */
 const gkey=()=>LS.get('cft.gkey','');
@@ -765,6 +772,36 @@ STRICT RULES: ${solved?'You may discuss the intended approach briefly, but no fu
 Reply with ONLY a JSON object, no markdown fences:
 {"summary":"one or two sentences","complexity":"${mode==='review'?'complexity of their code and whether it fits the constraints, with the arithmetic':'the complexity the constraints allow, with the arithmetic'}","mistakes":[${mode==='review'?'{"title":"short","detail":"what is wrong and why, without giving the fix away entirely"}':''}],"hints":["hint 1 (vague)","hint 2","hint 3","hint 4 (most specific)"],"concepts":["topic to study"]}`;
 }
+async function weakness(){
+  const out=$('wkout');
+  if(!A){return}
+  if(!gkey()){$('keybox').open=true;$('keybox').scrollIntoView({behavior:'smooth'});out.innerHTML='<div class="card"><div class="tip2">Add your free Gemini key in AI settings (below) first.</div></div>';return}
+  const withCode=D.subs.filter(x=>CODES[x[4]]).sort((a,b)=>b[0]-a[0]);
+  const fails=D.subs.filter(x=>x[1]&&!['OK','SKIPPED','TESTING'].includes(x[1]));
+  const vc={};for(const f of fails)vc[f[1]]=(vc[f[1]]||0)+1;
+  const tags=Object.entries(A.tags).map(([g,x])=>`${g}: solved ${x.s}/${x.a}, ${x.w} wrong submissions`).join('; ');
+  const failList=fails.slice(-60).map(f=>{const p=D.probs[f[3]];return `${f[3]} "${p.name}" r${p.rating||'?'} [${(p.tags||[]).join(',')}] ${VSHORT[f[1]]||f[1]} test ${(f[5]||0)+1}`}).join('\n');
+  const samples=[...withCode.filter(x=>x[1]!=='OK').slice(0,10),...withCode.filter(x=>x[1]==='OK').slice(0,4)].map(x=>{const p=D.probs[x[3]];return `--- ${x[3]} "${p.name}" [${(p.tags||[]).join(',')}] verdict ${VSHORT[x[1]]||x[1]}${x[1]!=='OK'?' on test '+((x[5]||0)+1):''}, ${x[6]}ms, ${x[8]}\n${CODES[x[4]].slice(0,2500)}`}).join('\n');
+  const prompt=`You are a competitive programming coach. Find this Codeforces user's real weaknesses from evidence, not from tag counts alone.
+Handle ${D.handle}, rating ${D.info.rating||'unrated'}, ${A.solved.length} problems solved.
+Verdict counts: ${JSON.stringify(vc)}.
+Per tag (note: problems have several tags, so a tag can look weak because of another tag on the same problems; use the code to decide what actually went wrong): ${tags}.
+Recent failed submissions:\n${failList}
+Code samples (failed first, then some accepted):\n${samples||'(none loaded)'}
+Look for recurring mistakes in the code itself: complexity too high for the constraints, integer overflow, not resetting between test cases, slow I/O, off-by-one, missed edge cases, wrong greedy assumptions, poor reading of the statement. Cite the problem ids as evidence.
+Do NOT give solutions to specific problems. Reply with ONLY JSON:
+{"summary":"2-3 sentences","patterns":[{"title":"short","evidence":"problem ids and what happened","habit":"a concrete habit to fix it"}],"topics":[{"topic":"name","why":"evidence","practice":"what to practise"}],"plan":["7 short daily tasks for next week"]}`;
+  out.innerHTML='<div class="card ai">Reading your submissions… this takes 20 to 60 seconds.</div>';
+  try{
+    const txt=await gemini(prompt,''),j=parseAI(txt);
+    if(!j){out.innerHTML=`<div class="card ai" style="white-space:pre-wrap">${esc(txt)}</div>`;return}
+    out.innerHTML=`<div class="card"><h2 style="color:var(--ink);font-size:18px">🧠 Your weakness report</h2><p>${esc(j.summary||'')}</p>
+      ${(j.patterns||[]).length?`<h4 style="color:var(--org)">Recurring mistakes</h4>${j.patterns.map(x=>`<div class="iss"><b>${esc(x.title)}</b><p>${esc(x.evidence||'')}</p><p style="color:var(--grn)">Habit: ${esc(x.habit||'')}</p></div>`).join('')}`:''}
+      ${(j.topics||[]).length?`<h4 style="color:var(--org)">Topics to work on</h4>${j.topics.map(x=>`<div class="iss"><b>${esc(x.topic)}</b><p>${esc(x.why||'')}</p><p style="color:var(--blu)">Practise: ${esc(x.practice||'')}</p></div>`).join('')}`:''}
+      ${(j.plan||[]).length?`<h4 style="color:var(--org)">Next 7 days</h4><ol>${j.plan.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}
+      <div class="sub">Based on ${withCode.length} submissions with code and ${fails.length} failed verdicts. AI can be wrong.</div></div>`;
+  }catch(e){out.innerHTML=`<div class="card"><div class="tip2">Weakness report failed: ${esc(e.message)}</div></div>`}
+}
 function parseAI(t){const m=t.match(/\{[\s\S]*\}/);if(!m)return null;try{return JSON.parse(m[0])}catch{return null}}
 async function runAI(mode,k){
   const out=document.querySelector(`[data-out="${CSS.escape(k)}"]`);
@@ -797,6 +834,7 @@ $('refresh').addEventListener('click',()=>{const h=$('handle').value.trim()||LS.
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v)});
 for(const id of ['q','rmin','rmax'])$(id).addEventListener('input',()=>{shown=60;table()});
 $('tb').addEventListener('click',e=>{const b=e.target.closest('.star');if(!b)return;setMark(b.dataset.k,m=>m.star=!m.star);b.classList.toggle('on');if(view==='revisit')table()});
+$('tb').addEventListener('click',e=>{const a=e.target.closest('[data-coachp]');if(a)setTimeout(()=>{coach(a.dataset.coachp)},0)});
 $('tb').addEventListener('input',e=>{if(e.target.classList.contains('note'))setMark(e.target.dataset.k,m=>m.note=e.target.value)});
 $('more').addEventListener('click',e=>{if(e.target.id==='mb'){shown+=60;table()}});
 $('tags').addEventListener('click',e=>{const a=e.target.closest('[data-tag]');if(!a)return;$('q').value=a.dataset.tag;setView('all')});
@@ -816,6 +854,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)liveTick()
 $('cgo').addEventListener('click',()=>{const v=$('cid').value.trim(),m=v.match(/(\d{3,6})/);const id=m?m[1]:$('csel').value;if(m)$('cid').value='';coach(id)});
 $('csel').addEventListener('change',()=>coach($('csel').value));
 $('coachcta').addEventListener('click',e=>{const a=e.target.closest('[data-cc2]');if(a)setTimeout(()=>{coachSelect();coach(a.dataset.cc2)},0)});
+$('wkgo').addEventListener('click',weakness);
 $('cchips').addEventListener('click',e=>{const b=e.target.closest('[data-cc]');if(b)coach(b.dataset.cc)});
 $('cbd').addEventListener('click',e=>{const a=e.target.closest('[data-coach]');if(a){coachSelect();$('csel').value=a.dataset.coach;coach(a.dataset.coach)}});
 $('coach').addEventListener('click',e=>{
