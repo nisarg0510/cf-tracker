@@ -112,6 +112,8 @@ section:not([hidden]){animation:fade .35s ease}
 .navcoach.on{box-shadow:0 -2px 0 #fff inset}
 .hero{background:linear-gradient(135deg,#4a2418,#2a1d1b 60%,#282828);border:1px solid #fe801955;border-radius:14px;padding:22px;margin-bottom:16px}
 .herot{font:700 clamp(24px,4vw,34px)/1.1 Inter,sans-serif;background:linear-gradient(90deg,#fe8019,#fabd2f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bmrow{font-size:14px;color:var(--ink);margin-top:14px;background:#1d202199;border-radius:10px;padding:10px 12px}
+.bm{display:inline-block;background:#fabd2f;color:#1d2021!important;font-weight:700;padding:3px 12px;border-radius:14px;cursor:grab;margin:0 4px}
 .hero p{color:var(--dim);margin:6px 0 14px;max-width:60ch}
 .cchips{display:flex;gap:8px;flex-wrap:wrap}.cchips button{border-radius:20px;font-size:14px;padding:6px 14px}.cchips button.on{background:#fe8019;border-color:#fe8019;color:#1d2021;font-weight:600}
 .board{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}.board .chip{font-size:16px;min-width:44px;padding:8px 10px;border-radius:8px}
@@ -216,6 +218,8 @@ footer{color:var(--mut);font-size:13px;text-align:center;margin-top:30px}footer 
     <div class="herot">Post-contest coach</div>
     <p>See what went wrong in each problem, get hints one step at a time, and practise similar problems.</p>
     <div class="cchips" id="cchips"></div>
+    <div class="bmrow">⚡ <b>Auto-load your code:</b> drag <a class="bm" href="javascript:(async()=>{const%20O=%27https://nisarg0510.github.io%27,m=location.pathname.match(/%5C/(contest%7Cgym)%5C/(%5Cd+)/);if(!/codeforces%5C.com%24/.test(location.hostname)%7C%7C!m){alert(%27CF%20Tracker:%20open%20a%20Codeforces%20contest%20or%20submission%20page%20first.%27);return}const%20pre=m[0],cid=+m[2],w=window.open(O+%27/cf-tracker/%23coach%27,%27cftracker%27);if(!w){alert(%27CF%20Tracker:%20allow%20pop-ups%20for%20codeforces.com%20and%20click%20again.%27);return}const%20src=d=>{const%20p=d.querySelector(%27%23program-source-text%27);return%20p?p.textContent:null},sleep=t=>new%20Promise(r=>setTimeout(r,t));let%20handle=null;const%20got=new%20Promise(res=>addEventListener(%27message%27,e=>{if(e.origin===O%26%26e.data%26%26e.data.type===%27cft-ready%27){handle=e.data.handle;res()}}));await%20Promise.race([got,sleep(15000)]);const%20post=x=>w.postMessage(x,O);const%20sm=location.pathname.match(/submission%5C/(%5Cd+)/);let%20subs=[];if(sm){subs=[{id:+sm[1],code:src(document)}]}else{if(!handle){const%20a=document.querySelector(%27.lang-chooser%20a[href%5E=%22/profile/%22]%27);handle=a%26%26a.textContent.trim()}if(!handle){post({type:%27cft-progress%27,msg:%27Load%20your%20handle%20in%20CF%20Tracker%20first,%20then%20click%20the%20bookmark%20again.%27});return}const%20r=await%20fetch(%27/api/contest.status?contestId=%27+cid+%27%26handle=%27+encodeURIComponent(handle)).then(r=>r.json()).catch(()=>({}));const%20L=(r.result%7C%7C[]).slice(0,20);for(let%20i=0;i%3CL.length;i++){post({type:%27cft-progress%27,msg:%27Reading%20your%20code%20from%20Codeforces:%20%27+(i+1)+%27%20of%20%27+L.length+%27%E2%80%A6%27});try{const%20h=await%20fetch(pre+%27/submission/%27+L[i].id).then(r=>r.text());subs.push({id:L[i].id,code:src(new%20DOMParser().parseFromString(h,%27text/html%27))})}catch(e){}await%20sleep(700)}}post({type:%27cft-code%27,cid,subs:subs.filter(s=>s.code)})})();" title="Drag me to your bookmarks bar">CF → Tracker</a> to your bookmarks bar. Then click it on any Codeforces contest or submission page.</div>
+    <div id="cimp" class="sub" style="margin-top:6px"></div>
     <div class="filters" style="margin:10px 0 0"><select id="csel" hidden></select><input id="cid" placeholder="Other contest: ID or link" style="width:220px"><button id="cgo">Go</button></div>
   </div>
   <div id="coach"></div>
@@ -336,7 +340,7 @@ function render(d,quiet){
   table();goalUI();
   const tg=Object.keys(A.tags).sort();const ps=$('ptag').value;
   $('ptag').innerHTML='<option value="">Weak tags first</option>'+tg.map(t=>`<option ${t===ps?'selected':''}>${esc(t)}</option>`).join('');
-  ensurePset().then(()=>{practice();breakdown();coachSelect();if(!$('coach').innerHTML&&$('csel').value)coach($('csel').value)}).catch(e=>{$('picks').innerHTML=`<div class="msg err">${esc(e.message)}</div>`});
+  ensurePset().then(()=>{practice();breakdown();coachSelect();if(PENDING){coach(PENDING);PENDING=0}else if(!$('coach').innerHTML&&$('csel').value)coach($('csel').value)}).catch(e=>{$('picks').innerHTML=`<div class="msg err">${esc(e.message)}</div>`});
   ensureContests().then(()=>{contests();breakdown();coachSelect();if(!quiet)liveTick()}).catch(e=>{$('upc').innerHTML=$('virt').innerHTML=`<div class="msg err">${esc(e.message)}</div>`});
   breakdown();
 }
@@ -692,6 +696,7 @@ function coach(cid){
     const cls=o?.ac?(o.liveAc?'s-live':'s-up'):o?'s-owe':'';
     const verd=o?.ac?(fails.length?`✓ Solved after ${fails.length} wrong ${fails.length>1?'tries':'try'}${o.liveAc?'':' (upsolved)'}`:`✓ Clean solve, first try${o.liveAc?'':' (upsolved)'}`):o?`✗ Not solved yet · ${fails.length} ${fails.length===1?'try':'tries'}`:'Not attempted';
     const seen=new Set(),iss=fails.filter(f=>{const key=f[1]+(f[5]||0);if(seen.has(key))return false;seen.add(key);return true}).slice(-3).map(f=>{const t=(f[5]||0)+1;return `<details class="iss"><summary>${esc(VHEAD[f[1]]||f[1])}${f[1]!=='COMPILATION_ERROR'&&f[1]!=='CHALLENGED'?' on test '+t:''}</summary><p>${esc(VMSG[f[1]]?VMSG[f[1]](t):'')}</p></details>`}).join('');
+    const have=ss.filter(x=>CODES[x[4]]),pick=have.filter(x=>x[1]!=='OK').pop()||have[have.length-1];
     const sim=similar(p,k),ext=[...new Map((p.tags||[]).flatMap(t=>EXT[t]||[]).map(x=>[x[1]+x[0],x])).values()].slice(0,3);
     return `<div class="pc ${cls}">
       <div class="pch"><span class="pl">${esc(l)}</span><div><a href="${plink(p)}" target="_blank">${esc(p.name||'Problem '+l)}</a><div class="sub">${p.rating?`<span style="color:${rankColor(p.rating)}">${p.rating}</span> · `:''}${esc((p.tags||[]).filter(t=>t!=='*special').slice(0,3).join(', '))}</div></div></div>
@@ -700,9 +705,9 @@ function coach(cid){
       ${ss.length?`<div class="subchips">Your code: ${ss.map(x=>`<a href="https://codeforces.com/contest/${cid}/submission/${x[4]}" target="_blank" class="chip ${x[1]==='OK'?'live':'owe'}">${esc(VSHORT[x[1]]||x[1]||'')} ↗</a>`).join('')}</div>`:''}
       <div class="acts"><button class="hb" data-ai="hints" data-k="${esc(k)}">💡 ${o?.ac?'Better approach':'Hints'}</button>${ss.length?`<button data-ai="toggle" data-k="${esc(k)}">🔍 Review my code</button>`:''}<button data-sim="${esc(k)}">🧩 Similar</button></div>
       <div data-simbox="${esc(k)}" hidden style="margin-top:10px">${sim.length?sim.map(a=>{const q=pobj(a);return `<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line)"><a href="${plink(q)}" target="_blank">${esc(q.name)}</a><span class="st" style="color:${rankColor(q.rating)}">${q.rating}</span></div>`}).join(''):'<div class="sub">No close matches yet.</div>'}${ext.length?`<div style="margin-top:6px;font-size:13px">Also try: ${ext.map(([n,u])=>`<a href="${u}" target="_blank" style="color:var(--blu)">${esc(n)}</a>`).join(' · ')}</div>`:''}</div>
-      <div data-codebox="${esc(k)}" hidden class="ai">
-        <div style="font-size:14px;margin-bottom:8px">Open your code above (↗), click <b>Copy</b> on Codeforces, then come back and paste.</div>
-        <textarea class="code" placeholder="Your code goes here"></textarea>
+      <div data-codebox="${esc(k)}" ${have.length?'':'hidden'} class="ai">
+        ${have.length?`<div style="font-size:14px;margin-bottom:8px">✓ Code loaded. Review: ${have.map(x=>`<button class="chip ${x[1]==='OK'?'live':'owe'}" data-load="${x[4]}" style="border:0;cursor:pointer">${esc(VSHORT[x[1]]||x[1]||'')}${x[1]!=='OK'&&x[1]!=='COMPILATION_ERROR'?' t'+((x[5]||0)+1):''}</button>`).join(' ')}</div>`:`<div style="font-size:14px;margin-bottom:8px">Open your code above (↗), click <b>Copy</b> on Codeforces, then come back and paste. Or use the <b>CF → Tracker</b> bookmark at the top to load it automatically.</div>`}
+        <textarea class="code" placeholder="Your code goes here">${have.length?esc(CODES[pick[4]]):''}</textarea>
         <div class="acts" style="margin-top:6px"><button data-paste="${esc(k)}">📋 Paste</button><button class="hb" data-ai="review" data-k="${esc(k)}">Analyze my code</button></div></div>
       <div data-out="${esc(k)}"></div></div>`}).join('');
   const top=Object.entries(vc).sort((a,b)=>b[1]-a[1])[0];
@@ -713,6 +718,21 @@ function coach(cid){
     <div style="color:var(--dim);font-size:14px">${solved} of ${letters.length} solved · ${wrong} wrong ${wrong===1?'submission':'submissions'}${lesson?` · <span style="color:var(--org)">Main lesson: ${lesson}</span>`:''}</div></div>
     <div class="pgrid">${cards}</div>`;
 }
+/* code imported from Codeforces via the bookmark */
+let CODES={};try{CODES=JSON.parse(sessionStorage.getItem('cft.codes')||'{}')}catch{}
+let PENDING=0;
+addEventListener('message',e=>{
+  if(!/^https:\/\/([a-z0-9-]+\.)?codeforces\.com$/.test(e.origin)||!e.data||typeof e.data!=='object')return;
+  if(e.data.type==='cft-progress'){$('cimp').textContent=String(e.data.msg||'');location.hash='#coach';return}
+  if(e.data.type!=='cft-code')return;
+  let n=0;for(const x of e.data.subs||[]){if(x&&typeof x.code==='string'&&Number.isFinite(+x.id)){CODES[+x.id]=x.code.slice(0,60000);n++}}
+  try{sessionStorage.setItem('cft.codes',JSON.stringify(CODES))}catch{}
+  $('cimp').textContent=n?`✓ Loaded ${n} ${n===1?'submission':'submissions'} from Codeforces. Open "Review my code" on any problem.`:'No code found. Codeforces may hide code until the contest ends.';
+  location.hash='#coach';const cid=+e.data.cid;
+  if(A&&PSET){coachSelect();coach(cid)}else PENDING=cid;
+});
+if(window.opener){try{window.opener.postMessage({type:'cft-ready',handle:LS.get('cft.handle','')||new URLSearchParams(location.search).get('handle')||''},'*')}catch{}}
+
 /* Gemini (bring your own key) */
 const gkey=()=>LS.get('cft.gkey','');
 function keyUI(){const k=gkey();$('keyst').textContent=k?'· key saved':'· no key yet';$('keyst').style.color=k?'var(--grn)':'var(--org)';$('gkey').value=k?'••••••••'+k.slice(-4):''}
@@ -801,6 +821,7 @@ $('cbd').addEventListener('click',e=>{const a=e.target.closest('[data-coach]');i
 $('coach').addEventListener('click',e=>{
   const b=e.target.closest('[data-ai]');
   if(b){const k=b.dataset.k;if(b.dataset.ai==='toggle'){const bx=document.querySelector(`[data-codebox="${CSS.escape(k)}"]`);bx.hidden=!bx.hidden}else runAI(b.dataset.ai,k);return}
+  const ld=e.target.closest('[data-load]');if(ld){const ta=ld.closest('[data-codebox]').querySelector('textarea');ta.value=CODES[ld.dataset.load]||'';return}
   const sb=e.target.closest('[data-sim]');if(sb){const bx=document.querySelector(`[data-simbox="${CSS.escape(sb.dataset.sim)}"]`);bx.hidden=!bx.hidden;return}
   const pb=e.target.closest('[data-paste]');if(pb){const ta=pb.closest('[data-codebox]').querySelector('textarea');navigator.clipboard.readText().then(t=>{ta.value=t;ta.focus()}).catch(()=>{ta.focus();ta.placeholder='Your browser blocked clipboard access. Click here and press Cmd+V (Ctrl+V).'});return}
   const h=e.target.closest('[data-hint]');if(h){h.nextElementSibling.hidden=false;h.hidden=true;const nx=h.parentElement.nextElementSibling?.querySelector('[data-hint]');if(nx)nx.disabled=false}
