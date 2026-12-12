@@ -107,6 +107,25 @@ section:not([hidden]){animation:fade .35s ease}
 .hint{margin:6px 0}.hint button{font-size:13px;padding:4px 10px}
 .code{width:100%;min-height:120px;font:13px 'JetBrains Mono',monospace}
 .sub{font:12px 'JetBrains Mono',monospace;color:var(--dim)}
+.navcoach{color:#1d2021!important;background:linear-gradient(135deg,#fe8019,#fb4934);border-radius:8px 8px 0 0;font-weight:600;border-bottom-color:transparent!important}
+.navcoach i{font-style:normal;font-size:10px;background:#1d2021;color:#fe8019;padding:1px 5px;border-radius:6px;margin-left:4px;vertical-align:2px}
+.navcoach.on{box-shadow:0 -2px 0 #fff inset}
+.hero{background:linear-gradient(135deg,#4a2418,#2a1d1b 60%,#282828);border:1px solid #fe801955;border-radius:14px;padding:22px;margin-bottom:16px}
+.herot{font:700 clamp(24px,4vw,34px)/1.1 Inter,sans-serif;background:linear-gradient(90deg,#fe8019,#fabd2f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--dim);margin:6px 0 14px;max-width:60ch}
+.cchips{display:flex;gap:8px;flex-wrap:wrap}.cchips button{border-radius:20px;font-size:14px;padding:6px 14px}.cchips button.on{background:#fe8019;border-color:#fe8019;color:#1d2021;font-weight:600}
+.board{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}.board .chip{font-size:16px;min-width:44px;padding:8px 10px;border-radius:8px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+.pc{background:var(--bg2);border:1px solid var(--line);border-left:4px solid var(--mut);border-radius:12px;padding:16px;transition:transform .15s,box-shadow .15s}
+.pc:hover{transform:translateY(-2px);box-shadow:0 8px 20px #0007}
+.pc.s-live{border-left-color:var(--grn)}.pc.s-up{border-left-color:var(--aq)}.pc.s-owe{border-left-color:var(--red)}
+.pch{display:flex;gap:12px;align-items:center}.pl{font:700 26px 'JetBrains Mono',monospace;width:44px;height:44px;display:grid;place-items:center;border-radius:10px;background:var(--bg3);flex:none}
+.s-live .pl{color:var(--grn)}.s-up .pl{color:var(--aq)}.s-owe .pl{color:var(--red)}
+.pch a{font-weight:600;font-size:16px}.verd{margin:10px 0 6px;font-size:14px}
+.iss{background:var(--bg3);border-radius:8px;padding:8px 10px;margin:6px 0;font-size:14px}.iss summary{cursor:pointer;color:var(--org)}.iss p{margin:6px 0 0;color:var(--dim)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.acts button{border-radius:20px;font-size:14px;padding:7px 14px}
+.acts button.hb{background:#fe8019;border-color:#fe8019;color:#1d2021;font-weight:600}
+.subchips{margin-top:6px;font-size:13px;color:var(--mut)}.subchips a{margin:2px}
 footer{color:var(--mut);font-size:13px;text-align:center;margin-top:30px}footer a{color:var(--dim)}
 @media(max-width:600px){th.hide,td.hide{display:none}.stat b{font-size:22px}}
 </style>
@@ -130,10 +149,11 @@ footer{color:var(--mut);font-size:13px;text-align:center;margin-top:30px}footer 
   <p>No sign-up. Everything runs in your browser on the public Codeforces API.</p>
 </div>
 <main id="app" hidden>
-<nav id="nav"><a href="#overview">Overview</a><a href="#practice">Practice</a><a href="#contests">Contests</a><a href="#problems">Problems</a><a href="#coach">Coach</a><a href="#compare">Compare</a></nav>
+<nav id="nav"><a href="#overview">Overview</a><a href="#coach" class="navcoach">✦ Coach <i>AI</i></a><a href="#practice">Practice</a><a href="#contests">Contests</a><a href="#problems">Problems</a><a href="#compare">Compare</a></nav>
 
 <section id="v-overview">
   <div id="live"></div>
+  <div id="coachcta"></div>
   <div class="stats" id="stats"></div>
   <div class="card"><h2 id="achh">Achievements</h2><div class="ach" id="ach"></div></div>
   <div class="card"><h2>Solved per day, last 12 months</h2><div class="heat" id="heat"></div></div>
@@ -192,13 +212,14 @@ footer{color:var(--mut);font-size:13px;text-align:center;margin-top:30px}footer 
 </section>
 
 <section id="v-coach" hidden>
-  <div class="card">
-    <h2>Post-contest coach</h2>
-    <div class="filters"><select id="csel"></select><input id="cid" placeholder="or contest ID / link" style="width:190px"><button class="pri" id="cgo">Analyze</button></div>
-    <p style="color:var(--mut);font-size:13px;margin:0">For each problem: your submissions, what each verdict usually means, similar problems to practise, and an optional AI review with step-by-step hints (never full solutions).</p>
+  <div class="hero">
+    <div class="herot">Post-contest coach</div>
+    <p>See what went wrong in each problem, get hints one step at a time, and practise similar problems.</p>
+    <div class="cchips" id="cchips"></div>
+    <div class="filters" style="margin:10px 0 0"><select id="csel" hidden></select><input id="cid" placeholder="Other contest: ID or link" style="width:220px"><button id="cgo">Go</button></div>
   </div>
   <div id="coach"></div>
-  <details class="card" id="keybox"><summary style="cursor:pointer;color:var(--dim)">AI review settings <span id="keyst"></span></summary>
+  <details class="card" id="keybox"><summary style="cursor:pointer;color:var(--dim)">⚙ AI settings (free Gemini key) <span id="keyst"></span></summary>
     <p style="font-size:14px;color:var(--dim)">The AI review uses Google Gemini with <b>your own free key</b>. Get one in a minute at <a href="https://aistudio.google.com/apikey" target="_blank" style="color:var(--ac)">aistudio.google.com/apikey</a> and paste it below. It is saved only in this browser and sent only to Google.</p>
     <div class="filters"><input id="gkey" type="password" placeholder="Gemini API key" style="flex:1 1 260px" autocomplete="off"><button id="gsave">Save key</button><button id="gdel">Remove</button></div>
   </details>
@@ -307,6 +328,7 @@ function render(d,quiet){
     +stat(A.ups.length,'to upsolve','var(--org)')
     +`<div class="stat" id="nextc"><b class="cd" style="font-size:18px">…</b><small>next contest</small></div>`;
   if(!quiet){for(const b of document.querySelectorAll('#stats .stat b'))countUp(b);$('rg').dataset.anim=1}
+  {const lc=coachContests()[0];$('coachcta').innerHTML=lc?`<a href="#coach" data-cc2="${lc[0]}" class="hero" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 18px;text-decoration:none"><span><b style="color:#fe8019">✦ Coach:</b> <span style="color:var(--ink)">see what went wrong in ${esc(shortName(lc[1]))} and get hints</span></span><span class="st" style="color:#fabd2f">Analyze →</span></a>`:''}
   achievements(quiet);heat(A.days,A.today);rgSeries=[{data:d.rating,col:acc}];drawRG();byRating(A.solved);tagTable();
   const rs=[...new Set(A.P.map(o=>o.p.rating).filter(Boolean))].sort((a,b)=>a-b);
   const opts=(sel,lab)=>`<option value="">${lab}</option>`+rs.map(x=>`<option ${x==sel?'selected':''}>${x}</option>`).join('');
@@ -611,6 +633,7 @@ const VMSG={
   CHALLENGED:()=>`Hacked: someone found an input that breaks it. Typical reasons: unordered_map anti-hash tests, an overflow, or a missed edge case.`,
   COMPILATION_ERROR:()=>`Compilation error: check the selected language (e.g. GNU C++20) and that the code compiles locally.`,
   IDLENESS_LIMIT_EXCEEDED:()=>`Idleness limit: in interactive problems, flush after every output (cout.flush() or endl).`};
+const VHEAD={TIME_LIMIT_EXCEEDED:'Too slow',WRONG_ANSWER:'Wrong output',RUNTIME_ERROR:'Crashed',MEMORY_LIMIT_EXCEEDED:'Used too much memory',CHALLENGED:'Got hacked',COMPILATION_ERROR:'Did not compile',IDLENESS_LIMIT_EXCEEDED:'Forgot to flush'};
 const VSHORT={OK:'AC',WRONG_ANSWER:'WA',TIME_LIMIT_EXCEEDED:'TLE',MEMORY_LIMIT_EXCEEDED:'MLE',RUNTIME_ERROR:'RE',COMPILATION_ERROR:'CE',CHALLENGED:'Hacked',SKIPPED:'Skipped',IDLENESS_LIMIT_EXCEEDED:'ILE'};
 const EXT={
   'dp':[['AtCoder Educational DP contest','https://atcoder.jp/contests/dp/tasks'],['CSES: Dynamic Programming','https://cses.fi/problemset/'],['LeetCode: Dynamic Programming','https://leetcode.com/problem-list/dynamic-programming/']],
@@ -645,39 +668,50 @@ function coachContests(){
   const names=new Map((CONTESTS||[]).map(c=>[c.id,c.name]));for(const r of D.rating)names.set(r.id,r.n);
   return [...by.entries()].sort((a,b)=>b[1]-a[1]).map(([id])=>[id,names.get(id)||'Contest '+id]);
 }
+const shortName=n=>String(n).replace(/Codeforces Round\s*/,'Round ').replace(/\(Div\. ?(\d)\)/,'· Div $1').replace(/Educational Round/,'Edu').replace(/\(Rated for Div\. 2\)/,'').replace(/Educational Codeforces Round/,'Edu Round').trim();
 function coachSelect(){
-  if(!A)return;const L=coachContests(),cur=$('csel').value;
-  $('csel').innerHTML=L.length?L.map(([id,n])=>`<option value="${id}" ${String(id)===cur?'selected':''}>${esc(n)}</option>`).join(''):'<option value="">No contests yet</option>';
+  if(!A)return;const L=coachContests(),cur=$('csel').value||(L[0]&&String(L[0][0]))||'';
+  $('csel').innerHTML=L.map(([id,n])=>`<option value="${id}">${esc(n)}</option>`).join('');$('csel').value=cur;
+  $('cchips').innerHTML=L.length?L.slice(0,8).map(([id,n])=>`<button data-cc="${id}" class="${String(id)===cur?'on':''}" title="${esc(n)}">${esc(shortName(n))}</button>`).join(''):'<span style="color:var(--dim)">Your contests will show up here after your first one.</span>';
 }
 function coach(cid){
   cid=+cid;if(!cid||!A)return;
+  $('csel').value=String(cid);for(const b of $('cchips').children)b.classList.toggle('on',b.dataset.cc===String(cid));
   const mine=A.P.filter(o=>o.cid===cid);
   let letters=PSET?PSET.filter(a=>a[0]===cid).map(a=>a[1]):[];
   letters=[...new Set([...letters,...mine.map(o=>o.p.index)])].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
-  if(!letters.length){$('coach').innerHTML='<div class="card msg">No problems found for that contest yet. Try again after the problem set refreshes.</div>';return}
-  const names=new Map((CONTESTS||[]).map(c=>[c.id,c.name]));
+  if(!letters.length){$('coach').innerHTML='<div class="card msg">No problems found for that contest yet. Try again later.</div>';return}
+  const names=new Map((CONTESTS||[]).map(c=>[c.id,c.name]));for(const r of D.rating)names.set(r.id,r.n);
   const subsBy={};for(const s of D.subs){const pr=D.probs[s[3]];if(pr&&pr.contestId===cid)(subsBy[pr.index]=subsBy[pr.index]||[]).push(s)}
-  const html=letters.map(l=>{
+  let solved=0,wrong=0;const vc={};
+  const cards=letters.map(l=>{
     const k=cid+l,o=A.map.get(k),pa=PSET&&PSET.find(a=>a[0]===cid&&a[1]===l),p=o?o.p:pa?pobj(pa):{contestId:cid,index:l,name:'',tags:[]};
     const ss=(subsBy[l]||[]).sort((a,b)=>a[0]-b[0]);
-    const st=o?.ac?(o.liveAc?'<span class="chip live">solved in contest</span>':'<span class="chip up">upsolved</span>'):o?'<span class="chip owe">not solved yet</span>':'<span class="chip">not attempted</span>';
-    const notes=[...new Set(ss.filter(s=>s[1]!=='OK'&&VMSG[s[1]]).map(s=>VMSG[s[1]]((s[5]||0)+1)))].slice(-3);
-    const sim=similar(p,k),ext=[...new Map((p.tags||[]).flatMap(t=>EXT[t]||[]).map(x=>[x[1]+x[0],x])).values()].slice(0,4);
-    return `<div class="cp"><h3><a href="${plink(p)}" target="_blank">${esc(l)}. ${esc(p.name||'')}</a>${p.rating?`<span class="st" style="color:${rankColor(p.rating)}">${p.rating}</span>`:''}${st}</h3>
-      <div>${(p.tags||[]).map(g=>`<span class="pill">${esc(g)}</span>`).join('')}</div>
-      ${ss.length?`<div style="overflow-x:auto;margin-top:8px"><table><tbody>${ss.map(s=>`<tr><td class="sub">${esc(new Date(s[0]*1000).toLocaleString([], {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</td><td class="st ${s[1]==='OK'?'ok':'bad'}">${esc(VSHORT[s[1]]||s[1]||'')}${s[1]&&s[1]!=='OK'&&s[1]!=='COMPILATION_ERROR'?' · test '+((s[5]||0)+1):''}</td><td class="num sub">${s[6]??''} ms</td><td class="num sub">${s[7]?Math.round(s[7]/1024)+' MB':''}</td><td class="sub hide">${esc(s[8]||'')}</td><td class="num"><a href="https://codeforces.com/contest/${cid}/submission/${s[4]}" target="_blank" style="color:var(--ac)">code</a></td></tr>`).join('')}</tbody></table></div>`:''}
-      ${notes.map(n=>`<div class="tip2">${esc(n)}</div>`).join('')}
-      <details style="margin-top:8px"><summary style="cursor:pointer;color:var(--dim)">Similar problems to practise</summary>
-        ${sim.length?`<table><tbody>${sim.map(a=>{const q=pobj(a);return `<tr><td><a href="${plink(q)}" target="_blank"><span class="st" style="color:var(--dim)">${esc(a[0]+a[1])}</span> ${esc(q.name)}</a> ${q.tags.map(g=>`<span class="pill">${esc(g)}</span>`).join('')}</td><td class="num" style="color:${rankColor(q.rating)}">${q.rating}</td></tr>`}).join('')}</tbody></table>`:'<div class="sub" style="padding:6px 0">No close Codeforces matches yet.</div>'}
-        ${ext.length?`<div style="margin-top:6px;font-size:13px">Same topic elsewhere: ${ext.map(([n,u])=>`<a href="${u}" target="_blank" style="color:var(--blu)">${esc(n)}</a>`).join(' · ')}</div>`:''}
-      </details>
-      <div class="filters" style="margin-top:10px"><button data-ai="hints" data-k="${esc(k)}">${o?.ac?'Get a better approach (hints)':'Get step-by-step hints'}</button><button data-ai="toggle" data-k="${esc(k)}">Review my code</button></div>
+    const fails=ss.filter(x=>x[1]&&!['OK','SKIPPED','TESTING'].includes(x[1])&&(!o?.ac||x[0]<o.ac));
+    wrong+=fails.length;for(const f of fails)vc[f[1]]=(vc[f[1]]||0)+1;if(o?.ac)solved++;
+    const cls=o?.ac?(o.liveAc?'s-live':'s-up'):o?'s-owe':'';
+    const verd=o?.ac?(fails.length?`✓ Solved after ${fails.length} wrong ${fails.length>1?'tries':'try'}${o.liveAc?'':' (upsolved)'}`:`✓ Clean solve, first try${o.liveAc?'':' (upsolved)'}`):o?`✗ Not solved yet · ${fails.length} ${fails.length===1?'try':'tries'}`:'Not attempted';
+    const seen=new Set(),iss=fails.filter(f=>{const key=f[1]+(f[5]||0);if(seen.has(key))return false;seen.add(key);return true}).slice(-3).map(f=>{const t=(f[5]||0)+1;return `<details class="iss"><summary>${esc(VHEAD[f[1]]||f[1])}${f[1]!=='COMPILATION_ERROR'&&f[1]!=='CHALLENGED'?' on test '+t:''}</summary><p>${esc(VMSG[f[1]]?VMSG[f[1]](t):'')}</p></details>`}).join('');
+    const sim=similar(p,k),ext=[...new Map((p.tags||[]).flatMap(t=>EXT[t]||[]).map(x=>[x[1]+x[0],x])).values()].slice(0,3);
+    return `<div class="pc ${cls}">
+      <div class="pch"><span class="pl">${esc(l)}</span><div><a href="${plink(p)}" target="_blank">${esc(p.name||'Problem '+l)}</a><div class="sub">${p.rating?`<span style="color:${rankColor(p.rating)}">${p.rating}</span> · `:''}${esc((p.tags||[]).filter(t=>t!=='*special').slice(0,3).join(', '))}</div></div></div>
+      <div class="verd ${o?.ac?'ok':o?'bad':''}">${verd}</div>
+      ${iss}
+      ${ss.length?`<div class="subchips">Your code: ${ss.map(x=>`<a href="https://codeforces.com/contest/${cid}/submission/${x[4]}" target="_blank" class="chip ${x[1]==='OK'?'live':'owe'}">${esc(VSHORT[x[1]]||x[1]||'')} ↗</a>`).join('')}</div>`:''}
+      <div class="acts"><button class="hb" data-ai="hints" data-k="${esc(k)}">💡 ${o?.ac?'Better approach':'Hints'}</button>${ss.length?`<button data-ai="toggle" data-k="${esc(k)}">🔍 Review my code</button>`:''}<button data-sim="${esc(k)}">🧩 Similar</button></div>
+      <div data-simbox="${esc(k)}" hidden style="margin-top:10px">${sim.length?sim.map(a=>{const q=pobj(a);return `<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line)"><a href="${plink(q)}" target="_blank">${esc(q.name)}</a><span class="st" style="color:${rankColor(q.rating)}">${q.rating}</span></div>`}).join(''):'<div class="sub">No close matches yet.</div>'}${ext.length?`<div style="margin-top:6px;font-size:13px">Also try: ${ext.map(([n,u])=>`<a href="${u}" target="_blank" style="color:var(--blu)">${esc(n)}</a>`).join(' · ')}</div>`:''}</div>
       <div data-codebox="${esc(k)}" hidden class="ai">
-        ${ss.length?`<div style="font-size:14px;margin-bottom:8px"><b>1.</b> Open the submission you want reviewed: ${ss.map(x=>`<a href="https://codeforces.com/contest/${cid}/submission/${x[4]}" target="_blank" class="chip ${x[1]==='OK'?'live':'owe'}" style="margin:2px">${esc(VSHORT[x[1]]||x[1]||'')}${x[1]&&x[1]!=='OK'&&x[1]!=='COMPILATION_ERROR'?' t'+((x[5]||0)+1):''} ↗</a>`).join('')}<br><b>2.</b> On Codeforces, click <b>Copy</b> above the code. <b>3.</b> Come back and press Paste.</div>`:'<div style="font-size:14px;margin-bottom:8px">Paste the code you want reviewed.</div>'}
+        <div style="font-size:14px;margin-bottom:8px">Open your code above (↗), click <b>Copy</b> on Codeforces, then come back and paste.</div>
         <textarea class="code" placeholder="Your code goes here"></textarea>
-        <div class="filters" style="margin-top:6px"><button data-paste="${esc(k)}">Paste from clipboard</button><button class="pri" data-ai="review" data-k="${esc(k)}">Analyze my code</button></div></div>
+        <div class="acts" style="margin-top:6px"><button data-paste="${esc(k)}">📋 Paste</button><button class="hb" data-ai="review" data-k="${esc(k)}">Analyze my code</button></div></div>
       <div data-out="${esc(k)}"></div></div>`}).join('');
-  $('coach').innerHTML=`<div class="card"><h2>${esc(names.get(cid)||D.rating.find(r=>r.id===cid)?.n||'Contest '+cid)}</h2>${html}</div>`;
+  const top=Object.entries(vc).sort((a,b)=>b[1]-a[1])[0];
+  const lesson=top?{TIME_LIMIT_EXCEEDED:'Check complexity against n before coding.',WRONG_ANSWER:'Test edge cases and overflow before submitting.',RUNTIME_ERROR:'Watch array bounds and empty containers.',MEMORY_LIMIT_EXCEEDED:'Estimate memory before allocating.'}[top[0]]||'':'';
+  const board=letters.map(l=>{const o=A.map.get(cid+l);return `<span class="chip ${o?.ac?(o.liveAc?'live':'up'):o?'owe':''}">${esc(l)}</span>`}).join('');
+  $('coach').innerHTML=`<div class="card"><h2 style="color:var(--ink);font-size:18px">${esc(names.get(cid)||'Contest '+cid)}</h2>
+    <div class="board">${board}</div>
+    <div style="color:var(--dim);font-size:14px">${solved} of ${letters.length} solved · ${wrong} wrong ${wrong===1?'submission':'submissions'}${lesson?` · <span style="color:var(--org)">Main lesson: ${lesson}</span>`:''}</div></div>
+    <div class="pgrid">${cards}</div>`;
 }
 /* Gemini (bring your own key) */
 const gkey=()=>LS.get('cft.gkey','');
@@ -761,10 +795,13 @@ $('cplink').addEventListener('click',async()=>{try{await navigator.clipboard.wri
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)liveTick()});
 $('cgo').addEventListener('click',()=>{const v=$('cid').value.trim(),m=v.match(/(\d{3,6})/);const id=m?m[1]:$('csel').value;if(m)$('cid').value='';coach(id)});
 $('csel').addEventListener('change',()=>coach($('csel').value));
+$('coachcta').addEventListener('click',e=>{const a=e.target.closest('[data-cc2]');if(a)setTimeout(()=>{coachSelect();coach(a.dataset.cc2)},0)});
+$('cchips').addEventListener('click',e=>{const b=e.target.closest('[data-cc]');if(b)coach(b.dataset.cc)});
 $('cbd').addEventListener('click',e=>{const a=e.target.closest('[data-coach]');if(a){coachSelect();$('csel').value=a.dataset.coach;coach(a.dataset.coach)}});
 $('coach').addEventListener('click',e=>{
   const b=e.target.closest('[data-ai]');
   if(b){const k=b.dataset.k;if(b.dataset.ai==='toggle'){const bx=document.querySelector(`[data-codebox="${CSS.escape(k)}"]`);bx.hidden=!bx.hidden}else runAI(b.dataset.ai,k);return}
+  const sb=e.target.closest('[data-sim]');if(sb){const bx=document.querySelector(`[data-simbox="${CSS.escape(sb.dataset.sim)}"]`);bx.hidden=!bx.hidden;return}
   const pb=e.target.closest('[data-paste]');if(pb){const ta=pb.closest('[data-codebox]').querySelector('textarea');navigator.clipboard.readText().then(t=>{ta.value=t;ta.focus()}).catch(()=>{ta.focus();ta.placeholder='Your browser blocked clipboard access. Click here and press Cmd+V (Ctrl+V).'});return}
   const h=e.target.closest('[data-hint]');if(h){h.nextElementSibling.hidden=false;h.hidden=true;const nx=h.parentElement.nextElementSibling?.querySelector('[data-hint]');if(nx)nx.disabled=false}
 });
