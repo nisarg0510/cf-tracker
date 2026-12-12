@@ -672,7 +672,10 @@ function coach(cid){
         ${ext.length?`<div style="margin-top:6px;font-size:13px">Same topic elsewhere: ${ext.map(([n,u])=>`<a href="${u}" target="_blank" style="color:var(--blu)">${esc(n)}</a>`).join(' · ')}</div>`:''}
       </details>
       <div class="filters" style="margin-top:10px"><button data-ai="hints" data-k="${esc(k)}">${o?.ac?'Get a better approach (hints)':'Get step-by-step hints'}</button><button data-ai="toggle" data-k="${esc(k)}">Review my code</button></div>
-      <div data-codebox="${esc(k)}" hidden><textarea class="code" placeholder="Open 'code' above, copy your submission and paste it here"></textarea><div class="filters" style="margin-top:6px"><button class="pri" data-ai="review" data-k="${esc(k)}">Analyze my code</button></div></div>
+      <div data-codebox="${esc(k)}" hidden class="ai">
+        ${ss.length?`<div style="font-size:14px;margin-bottom:8px"><b>1.</b> Open the submission you want reviewed: ${ss.map(x=>`<a href="https://codeforces.com/contest/${cid}/submission/${x[4]}" target="_blank" class="chip ${x[1]==='OK'?'live':'owe'}" style="margin:2px">${esc(VSHORT[x[1]]||x[1]||'')}${x[1]&&x[1]!=='OK'&&x[1]!=='COMPILATION_ERROR'?' t'+((x[5]||0)+1):''} ↗</a>`).join('')}<br><b>2.</b> On Codeforces, click <b>Copy</b> above the code. <b>3.</b> Come back and press Paste.</div>`:'<div style="font-size:14px;margin-bottom:8px">Paste the code you want reviewed.</div>'}
+        <textarea class="code" placeholder="Your code goes here"></textarea>
+        <div class="filters" style="margin-top:6px"><button data-paste="${esc(k)}">Paste from clipboard</button><button class="pri" data-ai="review" data-k="${esc(k)}">Analyze my code</button></div></div>
       <div data-out="${esc(k)}"></div></div>`}).join('');
   $('coach').innerHTML=`<div class="card"><h2>${esc(names.get(cid)||D.rating.find(r=>r.id===cid)?.n||'Contest '+cid)}</h2>${html}</div>`;
 }
@@ -762,6 +765,7 @@ $('cbd').addEventListener('click',e=>{const a=e.target.closest('[data-coach]');i
 $('coach').addEventListener('click',e=>{
   const b=e.target.closest('[data-ai]');
   if(b){const k=b.dataset.k;if(b.dataset.ai==='toggle'){const bx=document.querySelector(`[data-codebox="${CSS.escape(k)}"]`);bx.hidden=!bx.hidden}else runAI(b.dataset.ai,k);return}
+  const pb=e.target.closest('[data-paste]');if(pb){const ta=pb.closest('[data-codebox]').querySelector('textarea');navigator.clipboard.readText().then(t=>{ta.value=t;ta.focus()}).catch(()=>{ta.focus();ta.placeholder='Your browser blocked clipboard access. Click here and press Cmd+V (Ctrl+V).'});return}
   const h=e.target.closest('[data-hint]');if(h){h.nextElementSibling.hidden=false;h.hidden=true;const nx=h.parentElement.nextElementSibling?.querySelector('[data-hint]');if(nx)nx.disabled=false}
 });
 $('gsave').addEventListener('click',()=>{const v=$('gkey').value.trim();if(v&&!v.startsWith('••')){LS.set('cft.gkey',v);try{localStorage.removeItem('cft.gmodel')}catch{}}keyUI()});
